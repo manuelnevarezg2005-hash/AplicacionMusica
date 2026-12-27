@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Audiación" />
+  <meta name="theme-color" content="#0b0d14" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Entrenador de Audiación</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --surface: #151926;
+      --surface-2: #1e2436;
+      --surface-3: #293148;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --gold: #fbbf24;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.18);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.18);
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+      --tab-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      min-height: 100%;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding-top: calc(var(--safe-top) + 8px);
+      padding-bottom: calc(var(--tab-h) + var(--safe-bottom) + 18px);
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 2px 2px;
+    }
+
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .top-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 1.1;
+    }
+
+    .offline-status {
+      font-size: 10.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .offline-dot.ready { background: var(--ok); }
+    .offline-dot.offline { background: var(--gold); }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stat-pill strong { color: var(--text); }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn.active {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .segmented {
+      display: flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .segmented button.active {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .settings-panel {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .settings-panel.open { display: flex; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .setting-label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 26px;
+      display: inline-block;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-3);
+      border-radius: 999px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--accent-strong); }
+    .switch input:checked + .slider:before { transform: translateX(18px); }
+
+    /* Prompt / Playback Stage */
+    .stage-box {
+      text-align: center;
+      padding: 14px 10px 10px;
+    }
+
+    .context-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .prompt-main {
+      font-size: 19px;
+      font-weight: 700;
+      min-height: 28px;
+      margin-bottom: 6px;
+    }
+
+    .prompt-sub {
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+      margin-bottom: 12px;
+    }
+
+    .prompt-main.ok { color: var(--ok); }
+    .prompt-main.bad { color: var(--bad); }
+    .prompt-main.gold { color: var(--gold); }
+
+    /* Sequence Slots */
+    .seq-slots {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 8px 0 12px;
+    }
+
+    .seq-slot {
+      min-width: 44px;
+      height: 46px;
+      padding: 0 7px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .seq-slot.current {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .seq-slot.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .seq-slot.bad {
+      background: var(--bad-bg);
+      border-color: var(--bad);
+      color: var(--bad);
+      font-size: 11px;
+      line-height: 1.15;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 13px;
+      padding: 12px 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: default; }
+
+    .btn-primary {
+      background: var(--accent-strong);
+      color: #fff;
+      flex: 1.3;
+      min-width: 120px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      flex: 1;
+      min-width: 92px;
+    }
+
+    .btn-gold {
+      background: #b45309;
+      color: #fff;
+      flex: 1;
+    }
+
+    /* Answer Grids */
+    .grid-degrees {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .grid-chromatic {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .grid-intervals {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .grid-chords {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .grid-inversions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .grid-prog {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .ans-btn {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      min-height: 56px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, border-color 0.15s;
+    }
+
+    .ans-btn:active { transform: scale(0.96); }
+    .ans-btn .big { font-size: 16.5px; font-weight: 800; line-height: 1.1; }
+    .ans-btn .small { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    .ans-btn.chromatic-alt {
+      background: #171c2b;
+      border-color: rgba(255,255,255,0.05);
+    }
+
+    .ans-btn.selected {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+    }
+
+    .ans-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: #86efac;
+    }
+
+    .ans-btn.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad);
+      color: #fca5a5;
+    }
+
+    .ans-btn.hidden { display: none; }
+
+    .section-subtitle {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin: 2px 0 8px;
+    }
+
+    .seq-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Bottom iOS Tab Bar */
+    .tab-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--tab-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(15, 18, 28, 0.94);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .tab-bar-inner {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .tab-btn .tab-ico {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .tab-btn.active { color: var(--accent); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <div class="top-bar">
+      <div class="title-stack">
+        <div class="top-title" id="headerTitle">Grados Tonales</div>
+        <div class="offline-status">
+          <span class="offline-dot" id="offlineDot"></span>
+          <span id="offlineText">Preparando caché offline...</span>
+        </div>
+      </div>
+      <div class="top-right">
+        <div class="stat-pill">
+          <span>✔ <strong id="statPct">0%</strong></span>
+          <span>🔥 <strong id="statStreak">0</strong></span>
+        </div>
+        <button class="icon-btn" id="settingsToggleBtn" aria-label="Ajustes">⚙</button>
+      </div>
+    </div>
+
+    <!-- ================================================= -->
+    <!-- VISTA 1: GRADOS TONALES (I - IV - V - I)          -->
+    <!-- ================================================= -->
+    <section class="view active" id="view-degrees">
+      <div class="card">
+        <div class="segmented" id="degModeSeg">
+          <button data-val="single" class="active">1 Nota</button>
+          <button data-val="sequence">Secuencia (4–8)</button>
+          <button data-val="preaudiation">Pre-audiar</button>
+        </div>
+
+        <div class="settings-panel" id="degSettings">
+          <div class="setting-row">
+            <span class="setting-label">Modo de tonalidad</span>
+            <select id="degKeyPolicy">
+              <option value="fixed">Una sola tonalidad (Fija)</option>
+              <option value="random">Tonalidad aleatoria cada vez</option>
+            </select>
+          </div>
+          <div class="setting-row" id="degFixedKeyRow">
+            <span class="setting-label">Tonalidad fija</span>
+            <select id="degFixedKey"></select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Escala / Cadencia</span>
+            <select id="degScaleMode">
+              <option value="major">Mayor (I–IV–V–I)</option>
+              <option value="minor">Menor (i–iv–V–i)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Longitud de secuencia</span>
+            <select id="degSeqLen">
+              <option value="4" selected>4 notas</option>
+              <option value="5">5 notas</option>
+              <option value="6">6 notas</option>
+              <option value="7">7 notas</option>
+              <option value="8">8 notas</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Velocidad de secuencia</span>
+            <select id="degSeqSpeed">
+              <option value="0.65">Lenta</option>
+              <option value="0.46" selected>Media</option>
+              <option value="0.32">Rápida</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Incluir notas cromáticas</span>
+            <label class="switch">
+              <input type="checkbox" id="degChromatic" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Resolución a la tónica (1 nota)</span>
+            <label class="switch">
+              <input type="checkbox" id="degAutoResolve" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Cadencia automática (tonalidad fija)</span>
+            <label class="switch">
+              <input type="checkbox" id="degAlwaysCadence" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stage-box">
+        <div class="context-badge" id="degKeyBadge">Tonalidad: C Mayor · I–IV–V–I</div>
+        <div class="prompt-main" id="degPromptMain">Pulsa Empezar para escuchar</div>
+        <div class="prompt-sub" id="degPromptSub">Escucha el contexto armónico e identifica el grado</div>
+
+        <div class="seq-slots hidden" id="degSeqSlots"></div>
+
+        <div class="action-row" id="degActionRow">
+          <button class="btn btn-primary" id="degStartBtn">▶ Empezar</button>
+          <button class="btn btn-secondary hidden" id="degReplayCadenceBtn">🎹 Cadencia</button>
+          <button class="btn btn-secondary hidden" id="degReplayNoteBtn">🔊 Repetir</button>
+          <button class="btn btn-gold hidden" id="degRevealBtn">👂 Revelar sonido</button>
+          <button class="btn btn-primary hidden" id="degNextBtn">Siguiente →</button>
+        </div>
+      </div>
+
+      <div class="card" id="degPadCard">
+        <div class="section-subtitle" id="degPadTitle">Selecciona el grado (Número · Do Móvil)</div>
+        <div class="grid-degrees" id="degButtonsGrid"></div>
+
+        <div class="seq-controls hidden" id="degSeqControls">
+          <button class="btn btn-secondary" id="degSeqBackBtn">⌫ Borrar</button>
+          <button class="btn btn-secondary" id="degSeqClearBtn">Limpiar</button>
+          <button class="btn btn-primary" id="degSeqCheckBtn">Comprobar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================= -->
+    <!-- VISTA 2: INTERVALOS TRADICIONALES                 -->
+    <!-- ================================================= -->
+    <section class="view" id="view-intervals">
+      <div class="card">
+        <div class="segmented" id="intPlaySeg">
+          <button data-val="asc" class="active">Melód. ↑</button>
+          <button data-val="desc">Melód. ↓</button>
+          <button data-val="rand">Melód. ⇅</button>
+          <button data-val="harm">Armónico</button>
+        </div>
+
+        <div class="settings-panel" id="intSettings">
+          <div class="setting-row">
+            <span class="setting-label">Preajustes rápidos</span>
+            <div class="chip-wrap">
+              <button class="chip" id="intPresetBasic">Básicos</button>
+              <button class="chip" id="intPresetDiatonic">Diatónicos</button>
+              <button class="chip active" id="intPresetAll">Todos (12)</button>
+            </div>
+          </div>
+          <div>
+            <div class="setting-label" style="margin-bottom:6px;">Intervalos activos</div>
+            <div class="chip-wrap" id="intFilterChips"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stage-box">
+        <div class="context-badge" id="intBadge">Intervalos · Melódico ↑</div>
+        <div class="prompt-main" id="intPromptMain">Pulsa Empezar para entrenar</div>
+        <div class="prompt-sub" id="intPromptSub">Escucha ambas notas e identifica el intervalo</div>
+        <div class="action-row">
+          <button class="btn btn-primary" id="intStartBtn">▶ Empezar</button>
+          <button class="btn btn-secondary hidden" id="intReplayBtn">🔊 Repetir</button>
+          <button class="btn btn-secondary hidden" id="intReplayMelBtn">🎵 Oír separado</button>
+          <button class="btn btn-primary hidden" id="intNextBtn">Siguiente →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-subtitle">Selecciona el intervalo</div>
+        <div class="grid-intervals" id="intButtonsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================================================= -->
+    <!-- VISTA 3: ACORDES E INVERSIONES                    -->
+    <!-- ================================================= -->
+    <section class="view" id="view-chords">
+      <div class="card">
+        <div class="segmented" id="chdTaskSeg">
+          <button data-val="both" class="active">Calidad + Inv.</button>
+          <button data-val="quality">Solo Calidad</button>
+          <button data-val="inversion">Solo Inversión</button>
+        </div>
+
+        <div class="settings-panel" id="chdSettings">
+          <div class="setting-row">
+            <span class="setting-label">Forma de reproducción</span>
+            <select id="chdPlayMode">
+              <option value="harm" selected>Armónico (Bloque)</option>
+              <option value="arp_up">Melódico (Arpegio ↑)</option>
+              <option value="arp_down">Melódico (Arpegio ↓)</option>
+              <option value="both">Bloque + Arpegio ↑</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Conjunto de acordes</span>
+            <div class="chip-wrap">
+              <button class="chip active" id="chdPresetTriads">Tríadas</button>
+              <button class="chip" id="chdPresetAll">Tríadas + 7ª</button>
+            </div>
+          </div>
+          <div>
+            <div class="setting-label" style="margin-bottom:6px;">Calidades activas</div>
+            <div class="chip-wrap" id="chdQualityChips"></div>
+          </div>
+          <div>
+            <div class="setting-label" style="margin-bottom:6px;">Inversiones permitidas</div>
+            <div class="chip-wrap" id="chdInvChips"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stage-box">
+        <div class="context-badge" id="chdBadge">Acordes · Armónico</div>
+        <div class="prompt-main" id="chdPromptMain">Pulsa Empezar para entrenar</div>
+        <div class="prompt-sub" id="chdPromptSub">Reconoce la calidad y la posición del bajo</div>
+        <div class="action-row">
+          <button class="btn btn-primary" id="chdStartBtn">▶ Empezar</button>
+          <button class="btn btn-secondary hidden" id="chdReplayBtn">🔊 Repetir</button>
+          <button class="btn btn-secondary hidden" id="chdReplayArpBtn">🎵 Arpegiar</button>
+          <button class="btn btn-primary hidden" id="chdNextBtn">Siguiente →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="chdQualitySection">
+          <div class="section-subtitle">1. Calidad del acorde</div>
+          <div class="grid-chords" id="chdQualityGrid"></div>
+        </div>
+
+        <div id="chdInvSection" style="margin-top: 12px;">
+          <div class="section-subtitle" id="chdInvSubtitle">2. Inversión</div>
+          <div class="grid-inversions" id="chdInvGrid"></div>
+        </div>
+
+        <div class="action-row hidden" id="chdConfirmRow" style="margin-top: 12px;">
+          <button class="btn btn-primary" id="chdConfirmBtn" disabled>Comprobar respuesta</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================= -->
+    <!-- VISTA 4: PROGRESIONES ARMÓNICAS DIATÓNICAS        -->
+    <!-- ================================================= -->
+    <section class="view" id="view-progressions">
+      <div class="card">
+        <div class="segmented" id="progScaleSeg">
+          <button data-val="major" class="active">Mayor (I–vii°)</button>
+          <button data-val="minor">Menor (i–vii°)</button>
+        </div>
+
+        <div class="settings-panel" id="progSettings">
+          <div class="setting-row">
+            <span class="setting-label">Modo de tonalidad</span>
+            <select id="progKeyPolicy">
+              <option value="fixed">Una sola tonalidad (Fija)</option>
+              <option value="random" selected>Tonalidad aleatoria cada vez</option>
+            </select>
+          </div>
+          <div class="setting-row hidden" id="progFixedKeyRow">
+            <span class="setting-label">Tonalidad fija</span>
+            <select id="progFixedKey"></select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Acordes por progresión</span>
+            <select id="progLen">
+              <option value="3">3 acordes</option>
+              <option value="4" selected>4 acordes</option>
+              <option value="5">5 acordes</option>
+              <option value="6">6 acordes</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Velocidad</span>
+            <select id="progSpeed">
+              <option value="1.15">Lenta</option>
+              <option value="0.88" selected>Media</option>
+              <option value="0.65">Rápida</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Empezar siempre en tónica (I / i)</span>
+            <label class="switch">
+              <input type="checkbox" id="progStartTonic" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Cadencia previa (I–IV–V–I)</span>
+            <label class="switch">
+              <input type="checkbox" id="progPreCadence" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Usar acordes con 7ª</span>
+            <label class="switch">
+              <input type="checkbox" id="progSevenths" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Preajustes de grados</span>
+            <div class="chip-wrap">
+              <button class="chip" id="progPresetBasic">I–IV–V–vi</button>
+              <button class="chip active" id="progPresetAll">Todos (7)</button>
+            </div>
+          </div>
+          <div>
+            <div class="setting-label" style="margin-bottom:6px;">Grados diatónicos activos</div>
+            <div class="chip-wrap" id="progDegreeChips"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stage-box">
+        <div class="context-badge" id="progBadge">Progresión · Mayor · 4 acordes</div>
+        <div class="prompt-main" id="progPromptMain">Pulsa Empezar para escuchar</div>
+        <div class="prompt-sub" id="progPromptSub">Identifica cada acorde en orden escuchando función y bajo</div>
+
+        <div class="seq-slots hidden" id="progSeqSlots"></div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" id="progStartBtn">▶ Empezar</button>
+          <button class="btn btn-secondary hidden" id="progReplayBtn">🔊 Repetir</button>
+          <button class="btn btn-secondary hidden" id="progReplayBassBtn">🎸 Solo bajo</button>
+          <button class="btn btn-secondary hidden" id="progCadenceBtn">🎹 Tónica</button>
+          <button class="btn btn-primary hidden" id="progNextBtn">Siguiente →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-subtitle" id="progPadTitle">Selecciona los grados en orden (silencioso)</div>
+        <div class="grid-prog" id="progButtonsGrid"></div>
+
+        <div class="seq-controls">
+          <button class="btn btn-secondary" id="progBackBtn">⌫ Borrar</button>
+          <button class="btn btn-secondary" id="progClearBtn">Limpiar</button>
+          <button class="btn btn-primary" id="progCheckBtn">Comprobar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BARRA INFERIOR ESTILO iOS (4 PESTAÑAS) -->
+  <nav class="tab-bar">
+    <div class="tab-bar-inner">
+      <button class="tab-btn active" data-tab="degrees">
+        <span class="tab-ico">🎼</span>
+        <span>Grados</span>
+      </button>
+      <button class="tab-btn" data-tab="intervals">
+        <span class="tab-ico">↕️</span>
+        <span>Intervalos</span>
+      </button>
+      <button class="tab-btn" data-tab="chords">
+        <span class="tab-ico">🎹</span>
+        <span>Acordes</span>
+      </button>
+      <button class="tab-btn" data-tab="progressions">
+        <span class="tab-ico">🔁</span>
+        <span>Progresiones</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (() => {
+      // =====================================================
+      // REGISTRO DE SERVICE WORKER Y ESTADO OFFLINE
+      // =====================================================
+      const offlineDot = document.getElementById("offlineDot");
+      const offlineText = document.getElementById("offlineText");
+
+      function updateOfflineIndicator(swReady) {
+        if (!navigator.onLine) {
+          offlineDot.className = "offline-dot offline";
+          offlineText.textContent = "Modo sin conexión activo";
+        } else if (swReady) {
+          offlineDot.className = "offline-dot ready";
+          offlineText.textContent = "Offline listo en este dispositivo";
+        } else {
+          offlineDot.className = "offline-dot";
+          offlineText.textContent = "Requiere HTTPS / GitHub Pages para offline";
+        }
+      }
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js")
+            .then(() => navigator.serviceWorker.ready)
+            .then(() => updateOfflineIndicator(true))
+            .catch(() => updateOfflineIndicator(false));
+        });
+      } else {
+        updateOfflineIndicator(false);
+      }
+
+      window.addEventListener("online", () => updateOfflineIndicator(Boolean(navigator.serviceWorker && navigator.serviceWorker.controller)));
+      window.addEventListener("offline", () => updateOfflineIndicator(true));
+
+      // =====================================================
+      // CONSTANTES MUSICALES
+      // =====================================================
+      const KEYS = [
+        { pc: 0,  label: "C",  flat: false },
+        { pc: 1,  label: "Db", flat: true  },
+        { pc: 2,  label: "D",  flat: false },
+        { pc: 3,  label: "Eb", flat: true  },
+        { pc: 4,  label: "E",  flat: false },
+        { pc: 5,  label: "F",  flat: true  },
+        { pc: 6,  label: "F#", flat: false },
+        { pc: 7,  label: "G",  flat: false },
+        { pc: 8,  label: "Ab", flat: true  },
+        { pc: 9,  label: "A",  flat: false },
+        { pc: 10, label: "Bb", flat: true  },
+        { pc: 11, label: "B",  flat: false }
+      ];
+      const SHARP_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+      const FLAT_NAMES  = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+
+      const DEGREE_INFO_MAJOR = [
+        { st: 0,  num: "1",  solf: "Do", diatonic: true,  res: [0] },
+        { st: 1,  num: "b2", solf: "Ra", diatonic: false, res: [1, 0] },
+        { st: 2,  num: "2",  solf: "Re", diatonic: true,  res: [2, 0] },
+        { st: 3,  num: "b3", solf: "Me", diatonic: false, res: [3, 2, 0] },
+        { st: 4,  num: "3",  solf: "Mi", diatonic: true,  res: [4, 2, 0] },
+        { st: 5,  num: "4",  solf: "Fa", diatonic: true,  res: [5, 4, 2, 0] },
+        { st: 6,  num: "#4", solf: "Fi", diatonic: false, res: [6, 7, 12] },
+        { st: 7,  num: "5",  solf: "Sol",diatonic: true,  res: [7, 12] },
+        { st: 8,  num: "b6", solf: "Le", diatonic: false, res: [8, 7, 12] },
+        { st: 9,  num: "6",  solf: "La", diatonic: true,  res: [9, 11, 12] },
+        { st: 10, num: "b7", solf: "Te", diatonic: false, res: [10, 12] },
+        { st: 11, num: "7",  solf: "Si", diatonic: true,  res: [11, 12] }
+      ];
+
+      const DEGREE_INFO_MINOR = [
+        { st: 0,  num: "1",  solf: "Do", diatonic: true,  res: [0] },
+        { st: 1,  num: "b2", solf: "Ra", diatonic: false, res: [1, 0] },
+        { st: 2,  num: "2",  solf: "Re", diatonic: true,  res: [2, 0] },
+        { st: 3,  num: "b3", solf: "Me", diatonic: true,  res: [3, 2, 0] },
+        { st: 4,  num: "3",  solf: "Mi", diatonic: false, res: [4, 5, 7, 12] },
+        { st: 5,  num: "4",  solf: "Fa", diatonic: true,  res: [5, 3, 2, 0] },
+        { st: 6,  num: "#4", solf: "Fi", diatonic: false, res: [6, 7, 12] },
+        { st: 7,  num: "5",  solf: "Sol",diatonic: true,  res: [7, 12] },
+        { st: 8,  num: "b6", solf: "Le", diatonic: true,  res: [8, 7, 12] },
+        { st: 9,  num: "6",  solf: "La", diatonic: false, res: [9, 11, 12] },
+        { st: 10, num: "b7", solf: "Te", diatonic: true,  res: [10, 12] },
+        { st: 11, num: "7",  solf: "Si", diatonic: false, res: [11, 12] }
+      ];
+
+      const INTERVALS = [
+        { st: 1,  short: "2m",  name: "2ª menor",     basic: false, diatonic: false },
+        { st: 2,  short: "2M",  name: "2ª mayor",     basic: false, diatonic: true  },
+        { st: 3,  short: "3m",  name: "3ª menor",     basic: true,  diatonic: true  },
+        { st: 4,  short: "3M",  name: "3ª mayor",     basic: true,  diatonic: true  },
+        { st: 5,  short: "4J",  name: "4ª justa",     basic: true,  diatonic: true  },
+        { st: 6,  short: "TT",  name: "Tritono",      basic: false, diatonic: false },
+        { st: 7,  short: "5J",  name: "5ª justa",     basic: true,  diatonic: true  },
+        { st: 8,  short: "6m",  name: "6ª menor",     basic: false, diatonic: false },
+        { st: 9,  short: "6M",  name: "6ª mayor",     basic: false, diatonic: true  },
+        { st: 10, short: "7m",  name: "7ª menor",     basic: false, diatonic: false },
+        { st: 11, short: "7M",  name: "7ª mayor",     basic: false, diatonic: true  },
+        { st: 12, short: "8J",  name: "Octava",       basic: true,  diatonic: true  }
+      ];
+
+      const CHORDS = [
+        { id: "maj",  short: "Mayor",   name: "Mayor",       intervals: [0, 4, 7],     triad: true,  sym: false },
+        { id: "min",  short: "Menor",   name: "Menor",       intervals: [0, 3, 7],     triad: true,  sym: false },
+        { id: "dim",  short: "Dim",     name: "Disminuido",  intervals: [0, 3, 6],     triad: true,  sym: false },
+        { id: "aug",  short: "Aug",     name: "Aumentado",   intervals: [0, 4, 8],     triad: true,  sym: true  },
+        { id: "dom7", short: "7 (Dom)", name: "Dominante 7", intervals: [0, 4, 7, 10], triad: false, sym: false },
+        { id: "maj7", short: "Maj7",    name: "Mayor 7",     intervals: [0, 4, 7, 11], triad: false, sym: false },
+        { id: "min7", short: "m7",      name: "Menor 7",     intervals: [0, 3, 7, 10], triad: false, sym: false },
+        { id: "m7b5", short: "m7b5",    name: "Semidism.",   intervals: [0, 3, 6, 10], triad: false, sym: false },
+        { id: "dim7", short: "Dim7",    name: "Dism. 7",     intervals: [0, 3, 6, 9],  triad: false, sym: true  }
+      ];
+
+      const INVERSIONS = [
+        { idx: 0, short: "Fundamental", sub: "Tónica en bajo" },
+        { idx: 1, short: "1ª Inversión", sub: "3ª en bajo" },
+        { idx: 2, short: "2ª Inversión", sub: "5ª en bajo" },
+        { idx: 3, short: "3ª Inversión", sub: "7ª en bajo (solo 7ª)" }
+      ];
+
+      // Grados diatónicos para Progresiones
+      const PROG_DEGREES = {
+        major: [
+          { idx: 0, st: 0,  rom3: "I",    rom7: "Imaj7",  triad: [0,4,7], sev: [0,4,7,11], suf3: "",  suf7: "maj7", func: "Tónica",   basic: true  },
+          { idx: 1, st: 2,  rom3: "ii",   rom7: "ii7",    triad: [0,3,7], sev: [0,3,7,10], suf3: "m", suf7: "m7",   func: "Subdom.",  basic: false },
+          { idx: 2, st: 4,  rom3: "iii",  rom7: "iii7",   triad: [0,3,7], sev: [0,3,7,10], suf3: "m", suf7: "m7",   func: "Tónica",   basic: false },
+          { idx: 3, st: 5,  rom3: "IV",   rom7: "IVmaj7", triad: [0,4,7], sev: [0,4,7,11], suf3: "",  suf7: "maj7", func: "Subdom.",  basic: true  },
+          { idx: 4, st: 7,  rom3: "V",    rom7: "V7",     triad: [0,4,7], sev: [0,4,7,10], suf3: "",  suf7: "7",    func: "Domin.",   basic: true  },
+          { idx: 5, st: 9,  rom3: "vi",   rom7: "vi7",    triad: [0,3,7], sev: [0,3,7,10], suf3: "m", suf7: "m7",   func: "Relat.",   basic: true  },
+          { idx: 6, st: 11, rom3: "vii°", rom7: "viiø7",  triad: [0,3,6], sev: [0,3,6,10], suf3: "°", suf7: "ø7",   func: "Sensible", basic: false }
+        ],
+        minor: [
+          { idx: 0, st: 0,  rom3: "i",    rom7: "im7",    triad: [0,3,7], sev: [0,3,7,10], suf3: "m", suf7: "m7",   func: "Tónica",   basic: true  },
+          { idx: 1, st: 2,  rom3: "ii°",  rom7: "iiø7",   triad: [0,3,6], sev: [0,3,6,10], suf3: "°", suf7: "ø7",   func: "Subdom.",  basic: false },
+          { idx: 2, st: 3,  rom3: "III",  rom7: "IIImaj7",triad: [0,4,7], sev: [0,4,7,11], suf3: "",  suf7: "maj7", func: "Relat.",   basic: false },
+          { idx: 3, st: 5,  rom3: "iv",   rom7: "iv7",    triad: [0,3,7], sev: [0,3,7,10], suf3: "m", suf7: "m7",   func: "Subdom.",  basic: true  },
+          { idx: 4, st: 7,  rom3: "V",    rom7: "V7",     triad: [0,4,7], sev: [0,4,7,10], suf3: "",  suf7: "7",    func: "Domin.",   basic: true  },
+          { idx: 5, st: 8,  rom3: "VI",   rom7: "VImaj7", triad: [0,4,7], sev: [0,4,7,11], suf3: "",  suf7: "maj7", func: "Submed.",  basic: true  },
+          { idx: 6, st: 11, rom3: "vii°", rom7: "vii°7",  triad: [0,3,6], sev: [0,3,6,9],  suf3: "°", suf7: "°7",   func: "Sensible", basic: false }
+        ]
+      };
+
+      function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+      function pcToName(pc, useFlat = false) {
+        const arr = useFlat ? FLAT_NAMES : SHARP_NAMES;
+        return arr[((pc % 12) + 12) % 12];
+      }
+      function midiToName(m, useFlat = false) {
+        return pcToName(m, useFlat) + (Math.floor(m / 12) - 1);
+      }
+      function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+      function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+      // =====================================================
+      // MOTOR DE AUDIO (WEB AUDIO API OPTIMIZADO PARA iOS)
+      // =====================================================
+      class PianoSynth {
+        constructor() {
+          this.ctx = null;
+          this.master = null;
+          this.activeNodes = [];
+        }
+
+        ensure() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AC();
+
+            const comp = this.ctx.createDynamicsCompressor();
+            comp.threshold.value = -14;
+            comp.knee.value = 12;
+            comp.ratio.value = 4;
+            comp.attack.value = 0.004;
+            comp.release.value = 0.12;
+
+            this.master = this.ctx.createGain();
+            this.master.gain.value = 0.88;
+            this.master.connect(comp);
+            comp.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+        }
+
+        stopAll() {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          for (const item of this.activeNodes) {
+            try {
+              item.gain.gain.cancelScheduledValues(now);
+              item.gain.gain.setTargetAtTime(0.0001, now, 0.02);
+              item.osc.stop(now + 0.08);
+            } catch (_) {}
+          }
+          this.activeNodes = [];
+        }
+
+        playNote(midi, delaySec = 0, durationSec = 1.15, velocity = 0.32) {
+          this.ensure();
+          const start = this.ctx.currentTime + 0.035 + delaySec;
+          const stopAt = start + durationSec + 0.25;
+          const freq = midiToFreq(midi);
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(Math.min(freq * 6.5, 5200), start);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.9, 650), start + durationSec);
+
+          const env = this.ctx.createGain();
+          env.gain.setValueAtTime(0.0001, start);
+          env.gain.linearRampToValueAtTime(velocity, start + 0.012);
+          env.gain.exponentialRampToValueAtTime(velocity * 0.48, start + Math.min(0.28, durationSec * 0.45));
+          env.gain.exponentialRampToValueAtTime(0.0001, stopAt);
+
+          filter.connect(env);
+          env.connect(this.master);
+
+          const partials = [
+            { mult: 1, amp: 0.72, type: "triangle" },
+            { mult: 2, amp: 0.20, type: "sine" },
+            { mult: 3, amp: 0.08, type: "sine" }
+          ];
+
+          for (const p of partials) {
+            const osc = this.ctx.createOscillator();
+            const pg = this.ctx.createGain();
+            osc.type = p.type;
+            osc.frequency.setValueAtTime(freq * p.mult, start);
+            pg.gain.value = p.amp;
+            osc.connect(pg);
+            pg.connect(filter);
+            osc.start(start);
+            osc.stop(stopAt + 0.02);
+            this.activeNodes.push({ osc, gain: env });
+          }
+
+          if (this.activeNodes.length > 110) {
+            this.activeNodes = this.activeNodes.slice(-55);
+          }
+        }
+
+        playChord(midis, delaySec = 0, durationSec = 0.9, velocity = 0.22, arpeggioStep = 0) {
+          midis.forEach((m, i) => {
+            this.playNote(m, delaySec + i * arpeggioStep, durationSec, velocity);
+          });
+        }
+
+        playCadence(keyPc, isMinor) {
+          this.stopAll();
+          const tonicUp = keyPc <= 5 ? 60 + keyPc : 48 + keyPc;
+          const third = isMinor ? 3 : 4;
+          const sixth = isMinor ? 8 : 9;
+
+          const chords = [
+            [tonicUp - 12, tonicUp,     tonicUp + third, tonicUp + 7],
+            [tonicUp - 7,  tonicUp,     tonicUp + 5,     tonicUp + sixth],
+            [tonicUp - 5,  tonicUp - 1, tonicUp + 2,     tonicUp + 7],
+            [tonicUp - 12, tonicUp,     tonicUp + third, tonicUp + 7]
+          ];
+
+          const step = 0.56;
+          chords.forEach((notes, idx) => {
+            const dur = idx === 3 ? 0.85 : 0.54;
+            this.playChord(notes, idx * step, dur, 0.20, 0.012);
+          });
+
+          return { totalSec: 3 * step + 0.85, tonicUp };
+        }
+      }
+
+      const synth = new PianoSynth();
+
+      // =====================================================
+      // ESTADÍSTICAS PERSISTENTES
+      // =====================================================
+      const STATS_KEY = "audiacion_ios_stats_v2";
+      const stats = {
+        degrees:      { right: 0, total: 0, streak: 0 },
+        intervals:    { right: 0, total: 0, streak: 0 },
+        chords:       { right: 0, total: 0, streak: 0 },
+        progressions: { right: 0, total: 0, streak: 0 }
+      };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STATS_KEY) || localStorage.getItem("audiacion_ios_stats_v1"));
+        if (saved) {
+          for (const k of Object.keys(stats)) {
+            if (saved[k]) stats[k] = saved[k];
+          }
+        }
+      } catch (_) {}
+
+      let activeTab = "degrees";
+      const headerTitle = document.getElementById("headerTitle");
+      const statPct = document.getElementById("statPct");
+      const statStreak = document.getElementById("statStreak");
+      const settingsToggleBtn = document.getElementById("settingsToggleBtn");
+
+      function saveStats() {
+        try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (_) {}
+      }
+
+      function recordResult(section, isCorrect) {
+        const s = stats[section];
+        s.total += 1;
+        if (isCorrect) {
+          s.right += 1;
+          s.streak += 1;
+        } else {
+          s.streak = 0;
+        }
+        saveStats();
+        renderHeaderStats();
+      }
+
+      function renderHeaderStats() {
+        const s = stats[activeTab];
+        const pct = s.total > 0 ? Math.round((s.right / s.total) * 100) : 0;
+        statPct.textContent = `${pct}%`;
+        statStreak.textContent = String(s.streak);
+      }
+
+      // =====================================================
+      // NAVEGACIÓN ENTRE PESTAÑAS Y AJUSTES
+      // =====================================================
+      const tabTitles = {
+        degrees: "Grados Tonales",
+        intervals: "Intervalos",
+        chords: "Acordes e Inversiones",
+        progressions: "Progresiones Diatónicas"
+      };
+
+      const settingsPanels = {
+        degrees: document.getElementById("degSettings"),
+        intervals: document.getElementById("intSettings"),
+        chords: document.getElementById("chdSettings"),
+        progressions: document.getElementById("progSettings")
+      };
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          synth.stopAll();
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${activeTab}`));
+          headerTitle.textContent = tabTitles[activeTab];
+          const isOpen = settingsPanels[activeTab].classList.contains("open");
+          settingsToggleBtn.classList.toggle("active", isOpen);
+          renderHeaderStats();
+        });
+      });
+
+      settingsToggleBtn.addEventListener("click", () => {
+        const panel = settingsPanels[activeTab];
+        const open = panel.classList.toggle("open");
+        settingsToggleBtn.classList.toggle("active", open);
+      });
+
+      // Helper para llenar selects de tonalidad
+      function populateKeySelect(sel) {
+        KEYS.forEach((k, i) => {
+          const opt = document.createElement("option");
+          opt.value = i;
+          opt.textContent = k.label;
+          sel.appendChild(opt);
+        });
+      }
+
+      // =====================================================
+      // SECCIÓN 1: GRADOS TONALES (I - IV - V - I)
+      // =====================================================
+      const degFixedKeySelect = document.getElementById("degFixedKey");
+      populateKeySelect(degFixedKeySelect);
+
+      const degState = {
+        mode: "single",
+        keyPolicy: "fixed",
+        fixedKeyIdx: 0,
+        scaleMode: "major",
+        seqLen: 4,
+        seqSpeed: 0.46,
+        chromatic: false,
+        autoResolve: true,
+        alwaysCadence: true,
+
+        started: false,
+        answered: false,
+        currentKey: KEYS[0],
+        tonicUp: 60,
+        cadencePlayedForKey: null,
+        targetMidis: [],
+        targetSts: [],
+        userSeq: []
+      };
+
+      const degKeyBadge = document.getElementById("degKeyBadge");
+      const degPromptMain = document.getElementById("degPromptMain");
+      const degPromptSub = document.getElementById("degPromptSub");
+      const degSeqSlots = document.getElementById("degSeqSlots");
+      const degStartBtn = document.getElementById("degStartBtn");
+      const degReplayCadenceBtn = document.getElementById("degReplayCadenceBtn");
+      const degReplayNoteBtn = document.getElementById("degReplayNoteBtn");
+      const degRevealBtn = document.getElementById("degRevealBtn");
+      const degNextBtn = document.getElementById("degNextBtn");
+      const degButtonsGrid = document.getElementById("degButtonsGrid");
+      const degPadCard = document.getElementById("degPadCard");
+      const degPadTitle = document.getElementById("degPadTitle");
+      const degSeqControls = document.getElementById("degSeqControls");
+
+      function getDegreeTable() {
+        return degState.scaleMode === "minor" ? DEGREE_INFO_MINOR : DEGREE_INFO_MAJOR;
+      }
+
+      function getActiveDegrees() {
+        const tbl = getDegreeTable();
+        return degState.chromatic ? tbl : tbl.filter(d => d.diatonic);
+      }
+
+      function renderDegreeButtons() {
+        const list = getActiveDegrees();
+        degButtonsGrid.className = degState.chromatic ? "grid-chromatic" : "grid-degrees";
+        degButtonsGrid.innerHTML = "";
+        list.forEach(d => {
+          const b = document.createElement("button");
+          b.className = "ans-btn" + (d.diatonic ? "" : " chromatic-alt");
+          b.dataset.st = d.st;
+          b.innerHTML = `<span class="big">${d.num}</span><span class="small">${d.solf}</span>`;
+          b.addEventListener("click", () => onDegreeButtonTap(d.st, b));
+          degButtonsGrid.appendChild(b);
+        });
+      }
+
+      function updateDegUIForMode() {
+        const isSeq = degState.mode === "sequence";
+        const isPre = degState.mode === "preaudiation";
+        degPadCard.classList.toggle("hidden", isPre);
+        degSeqSlots.classList.toggle("hidden", !isSeq || !degState.started);
+        degSeqControls.classList.toggle("hidden", !isSeq);
+        degPadTitle.textContent = isSeq
+          ? `Ingresa los ${degState.seqLen} grados en orden (silencioso)`
+          : "Selecciona el grado (Número · Do Móvil)";
+      }
+
+      function renderSeqSlots(validated = false) {
+        const tbl = getDegreeTable();
+        degSeqSlots.innerHTML = "";
+        for (let i = 0; i < degState.seqLen; i++) {
+          const slot = document.createElement("div");
+          slot.className = "seq-slot";
+          if (!validated) {
+            if (i < degState.userSeq.length) {
+              const info = tbl.find(d => d.st === degState.userSeq[i]);
+              slot.textContent = info.num;
+            } else {
+              slot.textContent = "·";
+              if (i === degState.userSeq.length) slot.classList.add("current");
+            }
+          } else {
+            const u = degState.userSeq[i];
+            const t = degState.targetSts[i];
+            const uInfo = tbl.find(d => d.st === u);
+            const tInfo = tbl.find(d => d.st === t);
+            if (u === t) {
+              slot.classList.add("ok");
+              slot.textContent = tInfo.num;
+            } else {
+              slot.classList.add("bad");
+              slot.innerHTML = `<span>${uInfo ? uInfo.num : "?"}</span><span>→${tInfo.num}</span>`;
+            }
+          }
+          degSeqSlots.appendChild(slot);
+        }
+      }
+
+      function generateDegreeQuestion() {
+        degState.started = true;
+        degState.answered = false;
+        degState.userSeq = [];
+
+        const prevKeyPc = degState.currentKey.pc;
+        if (degState.keyPolicy === "random") {
+          degState.currentKey = pickRandom(KEYS.filter(k => k.pc !== prevKeyPc));
+        } else {
+          degState.currentKey = KEYS[degState.fixedKeyIdx];
+        }
+
+        const isMinor = degState.scaleMode === "minor";
+        const modeTxt = isMinor ? "Menor · i–iv–V–i" : "Mayor · I–IV–V–I";
+        degKeyBadge.textContent = `Tonalidad: ${degState.currentKey.label} ${modeTxt}`;
+
+        const active = getActiveDegrees();
+        const tonicUp = degState.currentKey.pc <= 5 ? 60 + degState.currentKey.pc : 48 + degState.currentKey.pc;
+        degState.tonicUp = tonicUp;
+
+        if (degState.mode === "sequence") {
+          const seqSts = [];
+          const seqMidis = [];
+          let currIdx = randInt(0, active.length - 1);
+          for (let i = 0; i < degState.seqLen; i++) {
+            if (i > 0) {
+              const step = Math.random() < 0.7 ? pickRandom([-2, -1, 1, 2]) : pickRandom([-4, -3, 3, 4]);
+              let nextIdx = currIdx + step;
+              if (nextIdx < 0 || nextIdx >= active.length) nextIdx = currIdx - step;
+              currIdx = Math.max(0, Math.min(active.length - 1, nextIdx));
+            }
+            const deg = active[currIdx];
+            seqSts.push(deg.st);
+            seqMidis.push(tonicUp + deg.st);
+          }
+          degState.targetSts = seqSts;
+          degState.targetMidis = seqMidis;
+        } else {
+          const chosen = pickRandom(active);
+          degState.targetSts = [chosen.st];
+          const octShift = (chosen.st === 0 && Math.random() < 0.45) ? 12 : 0;
+          degState.targetMidis = [tonicUp + chosen.st + octShift];
+        }
+
+        degButtonsGrid.querySelectorAll(".ans-btn").forEach(b => b.classList.remove("correct", "wrong", "selected"));
+        degStartBtn.classList.add("hidden");
+        degReplayCadenceBtn.classList.remove("hidden");
+        degNextBtn.classList.add("hidden");
+        degPromptMain.className = "prompt-main";
+
+        const needCadence =
+          degState.keyPolicy === "random" ||
+          degState.alwaysCadence ||
+          degState.cadencePlayedForKey !== `${degState.currentKey.pc}_${degState.scaleMode}`;
+
+        degState.cadencePlayedForKey = `${degState.currentKey.pc}_${degState.scaleMode}`;
+
+        if (degState.mode === "preaudiation") {
+          const deg = getDegreeTable().find(d => d.st === degState.targetSts[0]);
+          degReplayNoteBtn.classList.add("hidden");
+          degRevealBtn.classList.remove("hidden");
+          degPromptMain.classList.add("gold");
+          degPromptMain.textContent = `Imagina el grado ${deg.num} (${deg.solf})`;
+          degPromptSub.textContent = "Escucha la cadencia, cántalo mentalmente y pulsa Revelar";
+          synth.playCadence(degState.currentKey.pc, isMinor);
+        } else {
+          degRevealBtn.classList.add("hidden");
+          degReplayNoteBtn.classList.remove("hidden");
+          degPromptMain.textContent = degState.mode === "sequence"
+            ? `Escucha la secuencia (${degState.seqLen} notas)`
+            : "Escucha e identifica el grado";
+          degPromptSub.textContent = needCadence ? "Reproduciendo I–IV–V–I..." : "Misma tonalidad activa";
+          updateDegUIForMode();
+          if (degState.mode === "sequence") renderSeqSlots(false);
+          playDegreePrompt(needCadence);
+        }
+      }
+
+      function playDegreePrompt(includeCadence) {
+        const isMinor = degState.scaleMode === "minor";
+        let offset = 0;
+        if (includeCadence) {
+          const res = synth.playCadence(degState.currentKey.pc, isMinor);
+          offset = res.totalSec + 0.18;
+        } else {
+          synth.stopAll();
+        }
+
+        if (degState.mode === "sequence") {
+          degState.targetMidis.forEach((m, idx) => {
+            synth.playNote(m, offset + idx * degState.seqSpeed, degState.seqSpeed * 1.15, 0.34);
+          });
+        } else {
+          synth.playNote(degState.targetMidis[0], offset, 1.35, 0.36);
+        }
+      }
+
+      function playResolution(st) {
+        const info = getDegreeTable().find(d => d.st === st);
+        if (!info) return;
+        const base = degState.tonicUp;
+        info.res.forEach((rel, i) => {
+          const dur = i === info.res.length - 1 ? 0.95 : 0.32;
+          synth.playNote(base + rel, 0.12 + i * 0.28, dur, 0.30);
+        });
+      }
+
+      function onDegreeButtonTap(st, btnEl) {
+        if (!degState.started || degState.answered) return;
+
+        if (degState.mode === "single") {
+          degState.answered = true;
+          const target = degState.targetSts[0];
+          const tInfo = getDegreeTable().find(d => d.st === target);
+          const ok = st === target;
+          recordResult("degrees", ok);
+
+          btnEl.classList.add(ok ? "correct" : "wrong");
+          if (!ok) {
+            const rightBtn = degButtonsGrid.querySelector(`[data-st="${target}"]`);
+            if (rightBtn) rightBtn.classList.add("correct");
+          }
+
+          const realName = midiToName(degState.targetMidis[0], degState.currentKey.flat);
+          degPromptMain.className = "prompt-main " + (ok ? "ok" : "bad");
+          degPromptMain.textContent = ok
+            ? `¡Correcto! Grado ${tInfo.num} (${tInfo.solf})`
+            : `Era grado ${tInfo.num} (${tInfo.solf})`;
+          degPromptSub.textContent = `Nota real: ${realName} en ${degState.currentKey.label} ${degState.scaleMode === "minor" ? "Menor" : "Mayor"}`;
+
+          if (degState.autoResolve) {
+            synth.stopAll();
+            playResolution(target);
+          }
+          degNextBtn.classList.remove("hidden");
+        } else if (degState.mode === "sequence") {
+          if (degState.userSeq.length < degState.seqLen) {
+            degState.userSeq.push(st);
+            renderSeqSlots(false);
+          }
+        }
+      }
+
+      document.getElementById("degSeqBackBtn").addEventListener("click", () => {
+        if (degState.answered || degState.userSeq.length === 0) return;
+        degState.userSeq.pop();
+        renderSeqSlots(false);
+      });
+
+      document.getElementById("degSeqClearBtn").addEventListener("click", () => {
+        if (degState.answered) return;
+        degState.userSeq = [];
+        renderSeqSlots(false);
+      });
+
+      document.getElementById("degSeqCheckBtn").addEventListener("click", () => {
+        if (!degState.started || degState.answered) return;
+        if (degState.userSeq.length < degState.seqLen) {
+          degPromptSub.textContent = `Te faltan ${degState.seqLen - degState.userSeq.length} notas por ingresar.`;
+          return;
+        }
+        degState.answered = true;
+        let matches = 0;
+        for (let i = 0; i < degState.seqLen; i++) {
+          if (degState.userSeq[i] === degState.targetSts[i]) matches++;
+        }
+        const perfect = matches === degState.seqLen;
+        recordResult("degrees", perfect);
+        renderSeqSlots(true);
+
+        degPromptMain.className = "prompt-main " + (perfect ? "ok" : "bad");
+        degPromptMain.textContent = perfect
+          ? `¡Perfecto! ${matches}/${degState.seqLen}`
+          : `Acertaste ${matches} de ${degState.seqLen}`;
+        degPromptSub.textContent = `Notas: ${degState.targetMidis.map(m => midiToName(m, degState.currentKey.flat)).join(" – ")}`;
+        degNextBtn.classList.remove("hidden");
+      });
+
+      degStartBtn.addEventListener("click", generateDegreeQuestion);
+      degNextBtn.addEventListener("click", generateDegreeQuestion);
+      degReplayCadenceBtn.addEventListener("click", () => {
+        if (degState.started) synth.playCadence(degState.currentKey.pc, degState.scaleMode === "minor");
+      });
+      degReplayNoteBtn.addEventListener("click", () => {
+        if (degState.started) playDegreePrompt(false);
+      });
+      degRevealBtn.addEventListener("click", () => {
+        if (!degState.started) return;
+        synth.stopAll();
+        synth.playNote(degState.targetMidis[0], 0, 1.35, 0.36);
+        const deg = getDegreeTable().find(d => d.st === degState.targetSts[0]);
+        degPromptSub.textContent = `Grado ${deg.num} (${deg.solf}) → ${midiToName(degState.targetMidis[0], degState.currentKey.flat)}.`;
+        degNextBtn.classList.remove("hidden");
+      });
+
+      document.querySelectorAll("#degModeSeg button").forEach(b => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#degModeSeg button").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          degState.mode = b.dataset.val;
+          updateDegUIForMode();
+          if (degState.started) generateDegreeQuestion();
+        });
+      });
+
+      document.getElementById("degKeyPolicy").addEventListener("change", e => {
+        degState.keyPolicy = e.target.value;
+        document.getElementById("degFixedKeyRow").classList.toggle("hidden", degState.keyPolicy === "random");
+      });
+      degFixedKeySelect.addEventListener("change", e => {
+        degState.fixedKeyIdx = Number(e.target.value);
+        degState.cadencePlayedForKey = null;
+      });
+      document.getElementById("degScaleMode").addEventListener("change", e => {
+        degState.scaleMode = e.target.value;
+        degState.cadencePlayedForKey = null;
+        renderDegreeButtons();
+      });
+      document.getElementById("degSeqLen").addEventListener("change", e => {
+        degState.seqLen = Number(e.target.value);
+        updateDegUIForMode();
+      });
+      document.getElementById("degSeqSpeed").addEventListener("change", e => {
+        degState.seqSpeed = Number(e.target.value);
+      });
+      document.getElementById("degChromatic").addEventListener("change", e => {
+        degState.chromatic = e.target.checked;
+        renderDegreeButtons();
+      });
+      document.getElementById("degAutoResolve").addEventListener("change", e => {
+        degState.autoResolve = e.target.checked;
+      });
+      document.getElementById("degAlwaysCadence").addEventListener("change", e => {
+        degState.alwaysCadence = e.target.checked;
+      });
+
+      renderDegreeButtons();
+      updateDegUIForMode();
+
+      // =====================================================
+      // SECCIÓN 2: INTERVALOS TRADICIONALES
+      // =====================================================
+      const intState = {
+        playMode: "asc",
+        enabledSts: new Set(INTERVALS.map(i => i.st)),
+        started: false,
+        answered: false,
+        note1: 60,
+        note2: 67,
+        targetSt: 7
+      };
+
+      const intBadge = document.getElementById("intBadge");
+      const intPromptMain = document.getElementById("intPromptMain");
+      const intPromptSub = document.getElementById("intPromptSub");
+      const intStartBtn = document.getElementById("intStartBtn");
+      const intReplayBtn = document.getElementById("intReplayBtn");
+      const intReplayMelBtn = document.getElementById("intReplayMelBtn");
+      const intNextBtn = document.getElementById("intNextBtn");
+      const intButtonsGrid = document.getElementById("intButtonsGrid");
+      const intFilterChips = document.getElementById("intFilterChips");
+
+      function renderIntervalUI() {
+        intFilterChips.innerHTML = "";
+        intButtonsGrid.innerHTML = "";
+        INTERVALS.forEach(iv => {
+          const active = intState.enabledSts.has(iv.st);
+
+          const chip = document.createElement("button");
+          chip.className = "chip" + (active ? " active" : "");
+          chip.textContent = iv.short;
+          chip.addEventListener("click", () => {
+            if (intState.enabledSts.has(iv.st)) {
+              if (intState.enabledSts.size <= 2) return;
+              intState.enabledSts.delete(iv.st);
+            } else {
+              intState.enabledSts.add(iv.st);
+            }
+            renderIntervalUI();
+          });
+          intFilterChips.appendChild(chip);
+
+          const btn = document.createElement("button");
+          btn.className = "ans-btn" + (active ? "" : " hidden");
+          btn.dataset.st = iv.st;
+          btn.innerHTML = `<span class="big">${iv.short}</span><span class="small">${iv.name}</span>`;
+          btn.addEventListener("click", () => onIntervalAnswer(iv.st, btn));
+          intButtonsGrid.appendChild(btn);
+        });
+      }
+
+      function playCurrentInterval(forceMelodic = false) {
+        synth.stopAll();
+        if (!forceMelodic && intState.playMode === "harm") {
+          synth.playChord([intState.note1, intState.note2], 0, 1.5, 0.30, 0);
+        } else {
+          synth.playNote(intState.note1, 0, 0.72, 0.34);
+          synth.playNote(intState.note2, 0.62, 1.15, 0.34);
+        }
+      }
+
+      function generateIntervalQuestion() {
+        intState.started = true;
+        intState.answered = false;
+
+        const st = pickRandom(Array.from(intState.enabledSts));
+        intState.targetSt = st;
+
+        let dir = intState.playMode;
+        if (dir === "rand") dir = Math.random() < 0.5 ? "asc" : "desc";
+
+        if (dir === "desc") {
+          intState.note1 = randInt(58, 74);
+          intState.note2 = intState.note1 - st;
+        } else {
+          intState.note1 = randInt(48, 64);
+          intState.note2 = intState.note1 + st;
+        }
+
+        const modeLabels = { asc: "Melódico ↑", desc: "Melódico ↓", rand: "Melódico ⇅", harm: "Armónico" };
+        intBadge.textContent = `Intervalos · ${modeLabels[intState.playMode]}`;
+        intPromptMain.className = "prompt-main";
+        intPromptMain.textContent = "¿Qué intervalo escuchas?";
+        intPromptSub.textContent = intState.playMode === "harm" ? "Ambas notas suenan simultáneas" : "Escucha la distancia entre las dos notas";
+
+        intButtonsGrid.querySelectorAll(".ans-btn").forEach(b => b.classList.remove("correct", "wrong"));
+        intStartBtn.classList.add("hidden");
+        intReplayBtn.classList.remove("hidden");
+        intReplayMelBtn.classList.add("hidden");
+        intNextBtn.classList.add("hidden");
+
+        playCurrentInterval(false);
+      }
+
+      function onIntervalAnswer(st, btnEl) {
+        if (!intState.started || intState.answered) return;
+        intState.answered = true;
+        const ok = st === intState.targetSt;
+        recordResult("intervals", ok);
+
+        btnEl.classList.add(ok ? "correct" : "wrong");
+        if (!ok) {
+          const rightBtn = intButtonsGrid.querySelector(`[data-st="${intState.targetSt}"]`);
+          if (rightBtn) rightBtn.classList.add("correct");
+        }
+
+        const info = INTERVALS.find(i => i.st === intState.targetSt);
+        const arrow = intState.playMode === "harm" ? "+" : "→";
+        intPromptMain.className = "prompt-main " + (ok ? "ok" : "bad");
+        intPromptMain.textContent = ok ? `¡Correcto! ${info.name}` : `Era ${info.name} (${info.short})`;
+        intPromptSub.textContent = `${midiToName(intState.note1)} ${arrow} ${midiToName(intState.note2)} (${info.st} semitonos)`;
+
+        if (intState.playMode === "harm") intReplayMelBtn.classList.remove("hidden");
+        intNextBtn.classList.remove("hidden");
+      }
+
+      intStartBtn.addEventListener("click", generateIntervalQuestion);
+      intNextBtn.addEventListener("click", generateIntervalQuestion);
+      intReplayBtn.addEventListener("click", () => playCurrentInterval(false));
+      intReplayMelBtn.addEventListener("click", () => playCurrentInterval(true));
+
+      document.querySelectorAll("#intPlaySeg button").forEach(b => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#intPlaySeg button").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          intState.playMode = b.dataset.val;
+          if (intState.started) generateIntervalQuestion();
+        });
+      });
+
+      function setIntPreset(filterFn, activeBtnId) {
+        intState.enabledSts = new Set(INTERVALS.filter(filterFn).map(i => i.st));
+        ["intPresetBasic", "intPresetDiatonic", "intPresetAll"].forEach(id => {
+          document.getElementById(id).classList.toggle("active", id === activeBtnId);
+        });
+        renderIntervalUI();
+      }
+      document.getElementById("intPresetBasic").addEventListener("click", () => setIntPreset(i => i.basic, "intPresetBasic"));
+      document.getElementById("intPresetDiatonic").addEventListener("click", () => setIntPreset(i => i.diatonic, "intPresetDiatonic"));
+      document.getElementById("intPresetAll").addEventListener("click", () => setIntPreset(() => true, "intPresetAll"));
+
+      renderIntervalUI();
+
+      // =====================================================
+      // SECCIÓN 3: ACORDES E INVERSIONES
+      // =====================================================
+      const chdState = {
+        task: "both",
+        playMode: "harm",
+        enabledQualities: new Set(["maj", "min", "dim"]),
+        enabledInvs: new Set([0, 1, 2]),
+        started: false,
+        answered: false,
+        rootMidi: 60,
+        targetChord: CHORDS[0],
+        targetInv: 0,
+        voicingMidis: [],
+        pickedQuality: null,
+        pickedInv: null
+      };
+
+      const chdBadge = document.getElementById("chdBadge");
+      const chdPromptMain = document.getElementById("chdPromptMain");
+      const chdPromptSub = document.getElementById("chdPromptSub");
+      const chdStartBtn = document.getElementById("chdStartBtn");
+      const chdReplayBtn = document.getElementById("chdReplayBtn");
+      const chdReplayArpBtn = document.getElementById("chdReplayArpBtn");
+      const chdNextBtn = document.getElementById("chdNextBtn");
+      const chdQualityChips = document.getElementById("chdQualityChips");
+      const chdInvChips = document.getElementById("chdInvChips");
+      const chdQualityGrid = document.getElementById("chdQualityGrid");
+      const chdInvGrid = document.getElementById("chdInvGrid");
+      const chdQualitySection = document.getElementById("chdQualitySection");
+      const chdInvSection = document.getElementById("chdInvSection");
+      const chdInvSubtitle = document.getElementById("chdInvSubtitle");
+      const chdConfirmRow = document.getElementById("chdConfirmRow");
+      const chdConfirmBtn = document.getElementById("chdConfirmBtn");
+
+      function hasAnySeventhEnabled() {
+        return CHORDS.some(c => !c.triad && chdState.enabledQualities.has(c.id));
+      }
+
+      function renderChordUI() {
+        chdQualityChips.innerHTML = "";
+        chdQualityGrid.innerHTML = "";
+        CHORDS.forEach(c => {
+          const active = chdState.enabledQualities.has(c.id);
+          const chip = document.createElement("button");
+          chip.className = "chip" + (active ? " active" : "");
+          chip.textContent = c.short;
+          chip.addEventListener("click", () => {
+            if (chdState.enabledQualities.has(c.id)) {
+              if (chdState.enabledQualities.size <= 1) return;
+              chdState.enabledQualities.delete(c.id);
+            } else {
+              chdState.enabledQualities.add(c.id);
+            }
+            renderChordUI();
+          });
+          chdQualityChips.appendChild(chip);
+
+          const btn = document.createElement("button");
+          btn.className = "ans-btn" + (active ? "" : " hidden");
+          btn.dataset.qid = c.id;
+          btn.innerHTML = `<span class="big">${c.short}</span><span class="small">${c.name}</span>`;
+          btn.addEventListener("click", () => onQualityTap(c.id, btn));
+          chdQualityGrid.appendChild(btn);
+        });
+
+        chdInvChips.innerHTML = "";
+        chdInvGrid.innerHTML = "";
+        const allow3rd = hasAnySeventhEnabled();
+        INVERSIONS.forEach(inv => {
+          const active = chdState.enabledInvs.has(inv.idx) && (inv.idx < 3 || allow3rd);
+          const chip = document.createElement("button");
+          chip.className = "chip" + (chdState.enabledInvs.has(inv.idx) ? " active" : "");
+          chip.textContent = inv.short;
+          chip.addEventListener("click", () => {
+            if (chdState.enabledInvs.has(inv.idx)) {
+              if (chdState.enabledInvs.size <= 1) return;
+              chdState.enabledInvs.delete(inv.idx);
+            } else {
+              chdState.enabledInvs.add(inv.idx);
+            }
+            renderChordUI();
+          });
+          chdInvChips.appendChild(chip);
+
+          const btn = document.createElement("button");
+          btn.className = "ans-btn" + (active ? "" : " hidden");
+          btn.dataset.inv = inv.idx;
+          btn.innerHTML = `<span class="big">${inv.short}</span><span class="small">${inv.sub}</span>`;
+          btn.addEventListener("click", () => onInvTap(inv.idx, btn));
+          chdInvGrid.appendChild(btn);
+        });
+
+        chdQualitySection.classList.toggle("hidden", chdState.task === "inversion");
+        chdInvSection.classList.toggle("hidden", chdState.task === "quality");
+        chdInvSubtitle.textContent = chdState.task === "inversion" ? "Selecciona la inversión" : "2. Inversión";
+        chdConfirmRow.classList.toggle("hidden", chdState.task !== "both");
+      }
+
+      function buildVoicing(rootMidi, intervals, invIdx) {
+        const arr = intervals.slice();
+        const shifts = Math.min(invIdx, arr.length - 1);
+        for (let i = 0; i < shifts; i++) arr.push(arr.shift() + 12);
+        return arr.map(st => rootMidi + st);
+      }
+
+      function playCurrentChord(overrideMode = null) {
+        synth.stopAll();
+        const mode = overrideMode || chdState.playMode;
+        const notes = chdState.voicingMidis;
+        const vel = notes.length >= 4 ? 0.21 : 0.25;
+
+        if (mode === "harm") {
+          synth.playChord(notes, 0, 1.55, vel, 0);
+        } else if (mode === "arp_up") {
+          synth.playChord(notes, 0, 1.15, vel + 0.06, 0.22);
+        } else if (mode === "arp_down") {
+          synth.playChord(notes.slice().reverse(), 0, 1.15, vel + 0.06, 0.22);
+        } else if (mode === "both") {
+          synth.playChord(notes, 0, 1.05, vel, 0);
+          synth.playChord(notes, 1.15, 0.95, vel + 0.05, 0.20);
+        }
+      }
+
+      function generateChordQuestion() {
+        chdState.started = true;
+        chdState.answered = false;
+        chdState.pickedQuality = null;
+        chdState.pickedInv = null;
+        chdConfirmBtn.disabled = true;
+
+        const needsInv = chdState.task !== "quality";
+        let qPool = CHORDS.filter(c => chdState.enabledQualities.has(c.id) && (!needsInv || !c.sym));
+        if (qPool.length === 0) qPool = [CHORDS[0], CHORDS[1]];
+
+        const chord = pickRandom(qPool);
+        chdState.targetChord = chord;
+
+        let invPool = Array.from(chdState.enabledInvs).filter(i => i < chord.intervals.length);
+        if (invPool.length === 0) invPool = [0];
+        const inv = pickRandom(invPool);
+        chdState.targetInv = inv;
+
+        const baseRoot = randInt(48, 60) - (inv >= 2 ? 5 : 0);
+        chdState.rootMidi = baseRoot;
+        chdState.voicingMidis = buildVoicing(baseRoot, chord.intervals, inv);
+
+        const playLabels = { harm: "Armónico", arp_up: "Arpegio ↑", arp_down: "Arpegio ↓", both: "Bloque + Arpegio" };
+        chdBadge.textContent = `Acordes · ${playLabels[chdState.playMode]}`;
+        chdPromptMain.className = "prompt-main";
+        chdPromptMain.textContent = chdState.task === "both"
+          ? "Elige calidad e inversión"
+          : (chdState.task === "quality" ? "¿Qué calidad de acorde es?" : "¿En qué inversión está?");
+        chdPromptSub.textContent = "Presta atención al color del acorde y a la nota del bajo";
+
+        chdQualityGrid.querySelectorAll(".ans-btn").forEach(b => b.classList.remove("selected", "correct", "wrong"));
+        chdInvGrid.querySelectorAll(".ans-btn").forEach(b => b.classList.remove("selected", "correct", "wrong"));
+
+        chdStartBtn.classList.add("hidden");
+        chdReplayBtn.classList.remove("hidden");
+        chdReplayArpBtn.classList.remove("hidden");
+        chdNextBtn.classList.add("hidden");
+
+        playCurrentChord();
+      }
+
+      function onQualityTap(qid, btnEl) {
+        if (!chdState.started || chdState.answered) return;
+        if (chdState.task === "quality") {
+          chdState.pickedQuality = qid;
+          evaluateChordAnswer();
+        } else {
+          chdState.pickedQuality = qid;
+          chdQualityGrid.querySelectorAll(".ans-btn").forEach(b => b.classList.toggle("selected", b === btnEl));
+          chdConfirmBtn.disabled = !(chdState.pickedQuality !== null && chdState.pickedInv !== null);
+        }
+      }
+
+      function onInvTap(invIdx, btnEl) {
+        if (!chdState.started || chdState.answered) return;
+        if (chdState.task === "inversion") {
+          chdState.pickedInv = invIdx;
+          evaluateChordAnswer();
+        } else {
+          chdState.pickedInv = invIdx;
+          chdInvGrid.querySelectorAll(".ans-btn").forEach(b => b.classList.toggle("selected", b === btnEl));
+          chdConfirmBtn.disabled = !(chdState.pickedQuality !== null && chdState.pickedInv !== null);
+        }
+      }
+
+      function evaluateChordAnswer() {
+        chdState.answered = true;
+        const qOk = chdState.pickedQuality === chdState.targetChord.id;
+        const iOk = chdState.pickedInv === chdState.targetInv;
+        const ok = chdState.task === "quality" ? qOk : (chdState.task === "inversion" ? iOk : (qOk && iOk));
+
+        recordResult("chords", ok);
+
+        if (chdState.task !== "inversion") {
+          const pickedBtn = chdQualityGrid.querySelector(`[data-qid="${chdState.pickedQuality}"]`);
+          const rightBtn = chdQualityGrid.querySelector(`[data-qid="${chdState.targetChord.id}"]`);
+          if (pickedBtn) { pickedBtn.classList.remove("selected"); pickedBtn.classList.add(qOk ? "correct" : "wrong"); }
+          if (!qOk && rightBtn) rightBtn.classList.add("correct");
+        }
+        if (chdState.task !== "quality") {
+          const pickedBtn = chdInvGrid.querySelector(`[data-inv="${chdState.pickedInv}"]`);
+          const rightBtn = chdInvGrid.querySelector(`[data-inv="${chdState.targetInv}"]`);
+          if (pickedBtn) { pickedBtn.classList.remove("selected"); pickedBtn.classList.add(iOk ? "correct" : "wrong"); }
+          if (!iOk && rightBtn) rightBtn.classList.add("correct");
+        }
+
+        const rootName = SHARP_NAMES[chdState.rootMidi % 12];
+        const invName = INVERSIONS[chdState.targetInv].short;
+        const notesTxt = chdState.voicingMidis.map(m => midiToName(m)).join(" – ");
+
+        chdPromptMain.className = "prompt-main " + (ok ? "ok" : "bad");
+        chdPromptMain.textContent = ok
+          ? `¡Correcto! ${rootName} ${chdState.targetChord.name}`
+          : `Era ${rootName} ${chdState.targetChord.name} (${invName})`;
+        chdPromptSub.textContent = `${invName} · Voces (grave→agudo): ${notesTxt}`;
+
+        chdConfirmBtn.disabled = true;
+        chdNextBtn.classList.remove("hidden");
+      }
+
+      chdStartBtn.addEventListener("click", generateChordQuestion);
+      chdNextBtn.addEventListener("click", generateChordQuestion);
+      chdReplayBtn.addEventListener("click", () => playCurrentChord());
+      chdReplayArpBtn.addEventListener("click", () => playCurrentChord("arp_up"));
+      chdConfirmBtn.addEventListener("click", evaluateChordAnswer);
+
+      document.querySelectorAll("#chdTaskSeg button").forEach(b => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#chdTaskSeg button").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          chdState.task = b.dataset.val;
+          renderChordUI();
+          if (chdState.started) generateChordQuestion();
+        });
+      });
+
+      document.getElementById("chdPlayMode").addEventListener("change", e => {
+        chdState.playMode = e.target.value;
+      });
+      document.getElementById("chdPresetTriads").addEventListener("click", () => {
+        chdState.enabledQualities = new Set(["maj", "min", "dim"]);
+        chdState.enabledInvs = new Set([0, 1, 2]);
+        document.getElementById("chdPresetTriads").classList.add("active");
+        document.getElementById("chdPresetAll").classList.remove("active");
+        renderChordUI();
+      });
+      document.getElementById("chdPresetAll").addEventListener("click", () => {
+        chdState.enabledQualities = new Set(CHORDS.map(c => c.id));
+        chdState.enabledInvs = new Set([0, 1, 2, 3]);
+        document.getElementById("chdPresetAll").classList.add("active");
+        document.getElementById("chdPresetTriads").classList.remove("active");
+        renderChordUI();
+      });
+
+      renderChordUI();
+
+      // =====================================================
+      // SECCIÓN 4: PROGRESIONES ARMÓNICAS DIATÓNICAS
+      // =====================================================
+      const progFixedKeySelect = document.getElementById("progFixedKey");
+      populateKeySelect(progFixedKeySelect);
+
+      const progState = {
+        scaleMode: "major",
+        keyPolicy: "random",
+        fixedKeyIdx: 0,
+        length: 4,
+        speed: 0.88,
+        startOnTonic: true,
+        preCadence: false,
+        useSevenths: false,
+        enabledIdxs: new Set([0, 1, 2, 3, 4, 5, 6]),
+
+        started: false,
+        answered: false,
+        currentKey: KEYS[0],
+        targetDegIdxs: [],
+        voicedChords: [],
+        userSeq: []
+      };
+
+      const progBadge = document.getElementById("progBadge");
+      const progPromptMain = document.getElementById("progPromptMain");
+      const progPromptSub = document.getElementById("progPromptSub");
+      const progSeqSlots = document.getElementById("progSeqSlots");
+      const progStartBtn = document.getElementById("progStartBtn");
+      const progReplayBtn = document.getElementById("progReplayBtn");
+      const progReplayBassBtn = document.getElementById("progReplayBassBtn");
+      const progCadenceBtn = document.getElementById("progCadenceBtn");
+      const progNextBtn = document.getElementById("progNextBtn");
+      const progDegreeChips = document.getElementById("progDegreeChips");
+      const progButtonsGrid = document.getElementById("progButtonsGrid");
+
+      function getProgTable() {
+        return PROG_DEGREES[progState.scaleMode];
+      }
+
+      function degRoman(deg) {
+        return progState.useSevenths ? deg.rom7 : deg.rom3;
+      }
+
+      function degChordSymbol(deg, keyObj) {
+        const pc = (keyObj.pc + deg.st) % 12;
+        const suf = progState.useSevenths ? deg.suf7 : deg.suf3;
+        return pcToName(pc, keyObj.flat) + suf;
+      }
+
+      function buildVoicedProgression(keyPc, degObjects, useSevenths) {
+        let prevUpper = null;
+        return degObjects.map(deg => {
+          const rootPc = (keyPc + deg.st) % 12;
+          let bass = 48 + rootPc;
+          if (bass > 54) bass -= 12; // F#2..F#3: audible con claridad en bocinas de iPhone
+
+          const ivs = useSevenths ? deg.sev : deg.triad;
+          let bestUpper = null;
+          let bestCost = Infinity;
+
+          for (let inv = 0; inv < ivs.length; inv++) {
+            const arr = ivs.slice();
+            for (let k = 0; k < inv; k++) arr.push(arr.shift() + 12);
+
+            for (const baseOct of [48, 60]) {
+              const cand = arr.map(x => baseOct + rootPc + x);
+              if (cand[0] < 55 || cand[cand.length - 1] > 79) continue;
+              const mean = cand.reduce((a, b) => a + b, 0) / cand.length;
+              let cost;
+              if (!prevUpper) {
+                cost = Math.abs(mean - 64);
+              } else {
+                let move = 0;
+                for (let i = 0; i < cand.length; i++) {
+                  const ref = prevUpper[Math.min(i, prevUpper.length - 1)];
+                  move += Math.abs(cand[i] - ref);
+                }
+                cost = move + Math.abs(mean - 64) * 0.35;
+              }
+              if (cost < bestCost) {
+                bestCost = cost;
+                bestUpper = cand;
+              }
+            }
+          }
+          if (!bestUpper) bestUpper = ivs.map(x => 60 + rootPc + x);
+          prevUpper = bestUpper;
+          return { deg, bass, upper: bestUpper, all: [bass, ...bestUpper] };
+        });
+      }
+
+      function renderProgUI() {
+        const tbl = getProgTable();
+        progDegreeChips.innerHTML = "";
+        progButtonsGrid.innerHTML = "";
+
+        tbl.forEach(d => {
+          const active = progState.enabledIdxs.has(d.idx);
+          const rom = degRoman(d);
+
+          const chip = document.createElement("button");
+          chip.className = "chip" + (active ? " active" : "");
+          chip.textContent = rom;
+          chip.addEventListener("click", () => {
+            if (progState.enabledIdxs.has(d.idx)) {
+              if (progState.enabledIdxs.size <= 2) return;
+              progState.enabledIdxs.delete(d.idx);
+            } else {
+              progState.enabledIdxs.add(d.idx);
+            }
+            renderProgUI();
+          });
+          progDegreeChips.appendChild(chip);
+
+          const btn = document.createElement("button");
+          btn.className = "ans-btn" + (active ? "" : " hidden");
+          btn.dataset.idx = d.idx;
+          btn.innerHTML = `<span class="big">${rom}</span><span class="small">${d.func}</span>`;
+          btn.addEventListener("click", () => onProgButtonTap(d.idx));
+          progButtonsGrid.appendChild(btn);
+        });
+      }
+
+      function renderProgSlots(validated = false) {
+        const tbl = getProgTable();
+        progSeqSlots.innerHTML = "";
+        for (let i = 0; i < progState.length; i++) {
+          const slot = document.createElement("div");
+          slot.className = "seq-slot";
+          if (!validated) {
+            if (i < progState.userSeq.length) {
+              slot.textContent = degRoman(tbl[progState.userSeq[i]]);
+            } else {
+              slot.textContent = String(i + 1);
+              if (i === progState.userSeq.length) slot.classList.add("current");
+            }
+          } else {
+            const u = progState.userSeq[i];
+            const t = progState.targetDegIdxs[i];
+            const uRom = u !== undefined ? degRoman(tbl[u]) : "?";
+            const tRom = degRoman(tbl[t]);
+            if (u === t) {
+              slot.classList.add("ok");
+              slot.textContent = tRom;
+            } else {
+              slot.classList.add("bad");
+              slot.innerHTML = `<span>${uRom}</span><span>→${tRom}</span>`;
+            }
+          }
+          progSeqSlots.appendChild(slot);
+        }
+      }
+
+      function playCurrentProgression(includeCadence = false, bassOnly = false) {
+        const isMinor = progState.scaleMode === "minor";
+        let offset = 0;
+        if (includeCadence) {
+          const res = synth.playCadence(progState.currentKey.pc, isMinor);
+          offset = res.totalSec + 0.35;
+        } else {
+          synth.stopAll();
+        }
+
+        const step = progState.speed;
+        progState.voicedChords.forEach((item, i) => {
+          const dur = i === progState.voicedChords.length - 1 ? step * 1.35 : step * 0.96;
+          if (bassOnly) {
+            synth.playNote(item.bass, offset + i * step, dur, 0.38);
+          } else {
+            // Bajo ligeramente más presente para facilitar la transcripción armónica
+            synth.playNote(item.bass, offset + i * step, dur, 0.25);
+            synth.playChord(item.upper, offset + i * step + 0.012, dur, 0.17, 0.010);
+          }
+        });
+      }
+
+      function generateProgQuestion() {
+        progState.started = true;
+        progState.answered = false;
+        progState.userSeq = [];
+
+        const prevPc = progState.currentKey.pc;
+        if (progState.keyPolicy === "random") {
+          progState.currentKey = pickRandom(KEYS.filter(k => k.pc !== prevPc));
+        } else {
+          progState.currentKey = KEYS[progState.fixedKeyIdx];
+        }
+
+        const tbl = getProgTable();
+        const pool = Array.from(progState.enabledIdxs);
+        const chosenIdxs = [];
+
+        for (let i = 0; i < progState.length; i++) {
+          if (i === 0 && progState.startOnTonic && progState.enabledIdxs.has(0)) {
+            chosenIdxs.push(0);
+            continue;
+          }
+          const prev = i > 0 ? chosenIdxs[i - 1] : -1;
+          const candidates = pool.filter(idx => idx !== prev);
+          chosenIdxs.push(pickRandom(candidates.length ? candidates : pool));
+        }
+
+        progState.targetDegIdxs = chosenIdxs;
+        progState.voicedChords = buildVoicedProgression(
+          progState.currentKey.pc,
+          chosenIdxs.map(i => tbl[i]),
+          progState.useSevenths
+        );
+
+        const modeTxt = progState.scaleMode === "minor" ? "Menor" : "Mayor";
+        const tonicHint = (progState.startOnTonic && progState.enabledIdxs.has(0))
+          ? ` · Empieza en ${degRoman(tbl[0])}`
+          : "";
+        progBadge.textContent = `Tonalidad: ${progState.currentKey.label} ${modeTxt}${tonicHint}`;
+        progPromptMain.className = "prompt-main";
+        progPromptMain.textContent = `Escucha la progresión (${progState.length} acordes)`;
+        progPromptSub.textContent = progState.preCadence
+          ? "Suena I–IV–V–I y después la progresión"
+          : "Ingresa los grados en orden y pulsa Comprobar";
+
+        progSeqSlots.classList.remove("hidden");
+        renderProgSlots(false);
+
+        progStartBtn.classList.add("hidden");
+        progReplayBtn.classList.remove("hidden");
+        progReplayBassBtn.classList.remove("hidden");
+        progCadenceBtn.classList.remove("hidden");
+        progNextBtn.classList.add("hidden");
+
+        playCurrentProgression(progState.preCadence, false);
+      }
+
+      function onProgButtonTap(degIdx) {
+        if (!progState.started || progState.answered) return;
+        if (progState.userSeq.length < progState.length) {
+          progState.userSeq.push(degIdx);
+          renderProgSlots(false);
+        }
+      }
+
+      document.getElementById("progBackBtn").addEventListener("click", () => {
+        if (progState.answered || progState.userSeq.length === 0) return;
+        progState.userSeq.pop();
+        renderProgSlots(false);
+      });
+
+      document.getElementById("progClearBtn").addEventListener("click", () => {
+        if (progState.answered) return;
+        progState.userSeq = [];
+        renderProgSlots(false);
+      });
+
+      document.getElementById("progCheckBtn").addEventListener("click", () => {
+        if (!progState.started || progState.answered) return;
+        if (progState.userSeq.length < progState.length) {
+          progPromptSub.textContent = `Te faltan ${progState.length - progState.userSeq.length} acordes por ingresar.`;
+          return;
+        }
+        progState.answered = true;
+        let matches = 0;
+        for (let i = 0; i < progState.length; i++) {
+          if (progState.userSeq[i] === progState.targetDegIdxs[i]) matches++;
+        }
+        const perfect = matches === progState.length;
+        recordResult("progressions", perfect);
+        renderProgSlots(true);
+
+        const tbl = getProgTable();
+        const symbols = progState.targetDegIdxs
+          .map(i => degChordSymbol(tbl[i], progState.currentKey))
+          .join(" – ");
+
+        progPromptMain.className = "prompt-main " + (perfect ? "ok" : "bad");
+        progPromptMain.textContent = perfect
+          ? `¡Perfecto! ${matches}/${progState.length}`
+          : `Acertaste ${matches} de ${progState.length}`;
+        progPromptSub.textContent = `Cifrado en ${progState.currentKey.label}: ${symbols}`;
+        progNextBtn.classList.remove("hidden");
+      });
+
+      progStartBtn.addEventListener("click", generateProgQuestion);
+      progNextBtn.addEventListener("click", generateProgQuestion);
+      progReplayBtn.addEventListener("click", () => playCurrentProgression(false, false));
+      progReplayBassBtn.addEventListener("click", () => playCurrentProgression(false, true));
+      progCadenceBtn.addEventListener("click", () => {
+        if (!progState.started) return;
+        synth.playCadence(progState.currentKey.pc, progState.scaleMode === "minor");
+      });
+
+      document.querySelectorAll("#progScaleSeg button").forEach(b => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#progScaleSeg button").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          progState.scaleMode = b.dataset.val;
+          renderProgUI();
+          if (progState.started) generateProgQuestion();
+        });
+      });
+
+      document.getElementById("progKeyPolicy").addEventListener("change", e => {
+        progState.keyPolicy = e.target.value;
+        document.getElementById("progFixedKeyRow").classList.toggle("hidden", progState.keyPolicy === "random");
+      });
+      progFixedKeySelect.addEventListener("change", e => {
+        progState.fixedKeyIdx = Number(e.target.value);
+      });
+      document.getElementById("progLen").addEventListener("change", e => {
+        progState.length = Number(e.target.value);
+      });
+      document.getElementById("progSpeed").addEventListener("change", e => {
+        progState.speed = Number(e.target.value);
+      });
+      document.getElementById("progStartTonic").addEventListener("change", e => {
+        progState.startOnTonic = e.target.checked;
+      });
+      document.getElementById("progPreCadence").addEventListener("change", e => {
+        progState.preCadence = e.target.checked;
+      });
+      document.getElementById("progSevenths").addEventListener("change", e => {
+        progState.useSevenths = e.target.checked;
+        renderProgUI();
+      });
+
+      document.getElementById("progPresetBasic").addEventListener("click", () => {
+        progState.enabledIdxs = new Set([0, 3, 4, 5]);
+        document.getElementById("progPresetBasic").classList.add("active");
+        document.getElementById("progPresetAll").classList.remove("active");
+        renderProgUI();
+      });
+      document.getElementById("progPresetAll").addEventListener("click", () => {
+        progState.enabledIdxs = new Set([0, 1, 2, 3, 4, 5, 6]);
+        document.getElementById("progPresetAll").classList.add("active");
+        document.getElementById("progPresetBasic").classList.remove("active");
+        renderProgUI();
+      });
+
+      renderProgUI();
+      renderHeaderStats();
+    })();
+  </script>
+</body>
+</html>
