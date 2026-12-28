@@ -32,11 +32,31 @@
       --tab-h: 64px;
     }
 
+    body.dim-mode {
+      --bg: #000000;
+      --surface: #07080c;
+      --surface-2: #0f1219;
+      --surface-3: #181d28;
+      --border: rgba(255, 255, 255, 0.06);
+      --text: #b8c2d6;
+      --muted: #647087;
+      --accent: #3898c8;
+      --accent-strong: #0c5882;
+      --gold: #b88a1e;
+      --ok: #1e8f48;
+      --bad: #b83737;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       -webkit-user-select: none;
       user-select: none;
+    }
+
+    textarea, input[type="text"] {
+      -webkit-user-select: text;
+      user-select: text;
     }
 
     html, body {
@@ -65,20 +85,24 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 12px;
-      padding: 2px 2px;
+      gap: 6px;
     }
 
     .title-stack {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
     }
 
     .top-title {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: -0.3px;
       line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .offline-status {
@@ -95,49 +119,49 @@
       height: 7px;
       border-radius: 50%;
       background: var(--muted);
+      flex-shrink: 0;
     }
-
     .offline-dot.ready { background: var(--ok); }
     .offline-dot.offline { background: var(--gold); }
 
     .top-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .stat-pill {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12px;
+      padding: 6px 9px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--muted);
       display: flex;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
     }
-
     .stat-pill strong { color: var(--text); }
 
     .icon-btn {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      font-size: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      font-size: 15px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
-
     .icon-btn.active {
       background: var(--accent-strong);
       border-color: var(--accent);
+      color: #fff;
     }
 
     /* Cards & Controls */
@@ -170,7 +194,6 @@
       cursor: pointer;
       transition: background 0.15s, color 0.15s;
     }
-
     .segmented button.active {
       background: var(--surface-3);
       color: var(--text);
@@ -184,7 +207,6 @@
       flex-direction: column;
       gap: 11px;
     }
-
     .settings-panel.open { display: flex; }
 
     .setting-row {
@@ -194,11 +216,7 @@
       gap: 10px;
       font-size: 13px;
     }
-
-    .setting-label {
-      color: var(--muted);
-      font-weight: 500;
-    }
+    .setting-label { color: var(--muted); font-weight: 500; }
 
     select {
       background: var(--surface-2);
@@ -227,7 +245,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-
     .chip.active {
       background: rgba(56, 189, 248, 0.18);
       border-color: var(--accent);
@@ -240,6 +257,7 @@
       width: 44px;
       height: 26px;
       display: inline-block;
+      flex-shrink: 0;
     }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
@@ -264,7 +282,7 @@
     .switch input:checked + .slider { background: var(--accent-strong); }
     .switch input:checked + .slider:before { transform: translateX(18px); }
 
-    /* Prompt / Playback Stage */
+    /* Stage */
     .stage-box {
       text-align: center;
       padding: 14px 10px 10px;
@@ -324,25 +342,12 @@
       font-weight: 700;
       color: var(--text);
     }
-
     .seq-slot.current {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
     }
-
-    .seq-slot.ok {
-      background: var(--ok-bg);
-      border-color: var(--ok);
-      color: var(--ok);
-    }
-
-    .seq-slot.bad {
-      background: var(--bad-bg);
-      border-color: var(--bad);
-      color: var(--bad);
-      font-size: 11px;
-      line-height: 1.15;
-    }
+    .seq-slot.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .seq-slot.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-size: 11px; line-height: 1.15; }
 
     .action-row {
       display: flex;
@@ -364,67 +369,37 @@
       gap: 5px;
       transition: transform 0.08s, opacity 0.15s;
     }
-
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.4; cursor: default; }
 
-    .btn-primary {
-      background: var(--accent-strong);
-      color: #fff;
-      flex: 1.3;
-      min-width: 120px;
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      flex: 1;
-      min-width: 92px;
-    }
-
-    .btn-gold {
-      background: #b45309;
-      color: #fff;
+    .btn-primary { background: var(--accent-strong); color: #fff; flex: 1.3; min-width: 120px; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); flex: 1; min-width: 92px; }
+    .btn-gold { background: #b45309; color: #fff; flex: 1; }
+    .btn-ok { background: #15803d; color: #fff; flex: 1; }
+    .btn-bad { background: #b91c1c; color: #fff; flex: 1; }
+    .btn-danger-outline {
+      background: transparent;
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
       flex: 1;
     }
 
     /* Answer Grids */
-    .grid-degrees {
+    .grid-degrees, .grid-chromatic, .grid-prog {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
     }
-
-    .grid-chromatic {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-    }
-
-    .grid-intervals {
+    .grid-intervals, .grid-chords {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
-
-    .grid-chords {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
     .grid-inversions {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-top: 10px;
-    }
-
-    .grid-prog {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
     }
 
     .ans-btn {
@@ -441,55 +416,235 @@
       cursor: pointer;
       transition: transform 0.08s, background 0.15s, border-color 0.15s;
     }
-
     .ans-btn:active { transform: scale(0.96); }
     .ans-btn .big { font-size: 16.5px; font-weight: 800; line-height: 1.1; }
     .ans-btn .small { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
-
-    .ans-btn.chromatic-alt {
-      background: #171c2b;
-      border-color: rgba(255,255,255,0.05);
-    }
-
-    .ans-btn.selected {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: var(--accent);
-    }
-
-    .ans-btn.correct {
-      background: var(--ok-bg);
-      border-color: var(--ok);
-      color: #86efac;
-    }
-
-    .ans-btn.wrong {
-      background: var(--bad-bg);
-      border-color: var(--bad);
-      color: #fca5a5;
-    }
-
+    .ans-btn.chromatic-alt { background: #171c2b; border-color: rgba(255,255,255,0.05); }
+    .ans-btn.selected { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); }
+    .ans-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: #86efac; }
+    .ans-btn.wrong { background: var(--bad-bg); border-color: var(--bad); color: #fca5a5; }
     .ans-btn.hidden { display: none; }
 
     .section-subtitle {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       color: var(--muted);
-      margin: 2px 0 8px;
+      margin: 2px 0 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    .seq-controls {
+    .seq-controls { display: flex; gap: 8px; margin-top: 10px; }
+
+    /* Progress / Metrics Dashboard */
+    .hero-progress {
       display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .ring-val { font-size: 18px; font-weight: 800; line-height: 1; }
+    .ring-lbl { font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+
+    .kpi-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-top: 10px;
+    }
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .kpi-num { font-size: 16px; font-weight: 800; line-height: 1.15; }
+    .kpi-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    .sec-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .sec-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sec-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .sec-card-meta {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow: hidden;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      justify-content: center;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .mastery-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mastery-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+    .mastery-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .mastery-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s;
+    }
+    .tag-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .tag-ok { background: var(--ok-bg); color: #86efac; }
+    .tag-mid { background: rgba(251, 191, 36, 0.18); color: var(--gold); }
+    .tag-bad { background: var(--bad-bg); color: #fca5a5; }
+    .tag-new { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+
+    .confusion-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .confusion-count {
+      font-size: 11.5px;
+      color: #fca5a5;
+      background: var(--bad-bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .backup-area {
+      width: 100%;
+      min-height: 74px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      resize: vertical;
+      margin-top: 8px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 12px 6px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--tab-h) + var(--safe-bottom) + 14px);
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     /* Views */
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Bottom iOS Tab Bar */
+    /* Bottom iOS Tab Bar (5 tabs) */
     .tab-bar {
       position: fixed;
       left: 0;
@@ -504,6 +659,9 @@
       display: flex;
       justify-content: center;
       z-index: 100;
+    }
+    body.dim-mode .tab-bar {
+      background: rgba(0, 0, 0, 0.96);
     }
 
     .tab-bar-inner {
@@ -522,17 +680,12 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       cursor: pointer;
       padding: 0 2px;
     }
-
-    .tab-btn .tab-ico {
-      font-size: 19px;
-      line-height: 1;
-    }
-
+    .tab-btn .tab-ico { font-size: 18px; line-height: 1; }
     .tab-btn.active { color: var(--accent); }
 
     .hidden { display: none !important; }
@@ -550,11 +703,13 @@
         </div>
       </div>
       <div class="top-right">
-        <div class="stat-pill">
+        <div class="stat-pill" id="headerStatPill">
           <span>✔ <strong id="statPct">0%</strong></span>
           <span>🔥 <strong id="statStreak">0</strong></span>
         </div>
-        <button class="icon-btn" id="settingsToggleBtn" aria-label="Ajustes">⚙</button>
+        <button class="icon-btn" id="srsToggleBtn" title="Repaso inteligente (SRS)" aria-label="Repaso inteligente">🧠</button>
+        <button class="icon-btn" id="dimToggleBtn" title="Modo OLED / Audífonos" aria-label="Modo OLED">🌙</button>
+        <button class="icon-btn" id="settingsToggleBtn" title="Ajustes" aria-label="Ajustes">⚙</button>
       </div>
     </div>
 
@@ -591,7 +746,7 @@
           <div class="setting-row">
             <span class="setting-label">Longitud de secuencia</span>
             <select id="degSeqLen">
-              <option value="4" selected>4 notas</option>
+              <option value="4">4 notas</option>
               <option value="5">5 notas</option>
               <option value="6">6 notas</option>
               <option value="7">7 notas</option>
@@ -602,7 +757,7 @@
             <span class="setting-label">Velocidad de secuencia</span>
             <select id="degSeqSpeed">
               <option value="0.65">Lenta</option>
-              <option value="0.46" selected>Media</option>
+              <option value="0.46">Media</option>
               <option value="0.32">Rápida</option>
             </select>
           </div>
@@ -616,14 +771,14 @@
           <div class="setting-row">
             <span class="setting-label">Resolución a la tónica (1 nota)</span>
             <label class="switch">
-              <input type="checkbox" id="degAutoResolve" checked />
+              <input type="checkbox" id="degAutoResolve" />
               <span class="slider"></span>
             </label>
           </div>
           <div class="setting-row">
             <span class="setting-label">Cadencia automática (tonalidad fija)</span>
             <label class="switch">
-              <input type="checkbox" id="degAlwaysCadence" checked />
+              <input type="checkbox" id="degAlwaysCadence" />
               <span class="slider"></span>
             </label>
           </div>
@@ -644,10 +799,15 @@
           <button class="btn btn-gold hidden" id="degRevealBtn">👂 Revelar sonido</button>
           <button class="btn btn-primary hidden" id="degNextBtn">Siguiente →</button>
         </div>
+
+        <div class="action-row hidden" id="degPreEvalRow" style="margin-top:8px;">
+          <button class="btn btn-ok" id="degPreOkBtn">✔ Lo imaginé bien</button>
+          <button class="btn btn-bad" id="degPreBadBtn">✖ Me desvié</button>
+        </div>
       </div>
 
       <div class="card" id="degPadCard">
-        <div class="section-subtitle" id="degPadTitle">Selecciona el grado (Número · Do Móvil)</div>
+        <div class="section-subtitle"><span id="degPadTitle">Selecciona el grado (Número · Do Móvil)</span></div>
         <div class="grid-degrees" id="degButtonsGrid"></div>
 
         <div class="seq-controls hidden" id="degSeqControls">
@@ -676,7 +836,7 @@
             <div class="chip-wrap">
               <button class="chip" id="intPresetBasic">Básicos</button>
               <button class="chip" id="intPresetDiatonic">Diatónicos</button>
-              <button class="chip active" id="intPresetAll">Todos (12)</button>
+              <button class="chip" id="intPresetAll">Todos (12)</button>
             </div>
           </div>
           <div>
@@ -699,7 +859,7 @@
       </div>
 
       <div class="card">
-        <div class="section-subtitle">Selecciona el intervalo</div>
+        <div class="section-subtitle"><span>Selecciona el intervalo</span></div>
         <div class="grid-intervals" id="intButtonsGrid"></div>
       </div>
     </section>
@@ -719,7 +879,7 @@
           <div class="setting-row">
             <span class="setting-label">Forma de reproducción</span>
             <select id="chdPlayMode">
-              <option value="harm" selected>Armónico (Bloque)</option>
+              <option value="harm">Armónico (Bloque)</option>
               <option value="arp_up">Melódico (Arpegio ↑)</option>
               <option value="arp_down">Melódico (Arpegio ↓)</option>
               <option value="both">Bloque + Arpegio ↑</option>
@@ -728,7 +888,7 @@
           <div class="setting-row">
             <span class="setting-label">Conjunto de acordes</span>
             <div class="chip-wrap">
-              <button class="chip active" id="chdPresetTriads">Tríadas</button>
+              <button class="chip" id="chdPresetTriads">Tríadas</button>
               <button class="chip" id="chdPresetAll">Tríadas + 7ª</button>
             </div>
           </div>
@@ -757,12 +917,12 @@
 
       <div class="card">
         <div id="chdQualitySection">
-          <div class="section-subtitle">1. Calidad del acorde</div>
+          <div class="section-subtitle"><span>1. Calidad del acorde</span></div>
           <div class="grid-chords" id="chdQualityGrid"></div>
         </div>
 
         <div id="chdInvSection" style="margin-top: 12px;">
-          <div class="section-subtitle" id="chdInvSubtitle">2. Inversión</div>
+          <div class="section-subtitle"><span id="chdInvSubtitle">2. Inversión</span></div>
           <div class="grid-inversions" id="chdInvGrid"></div>
         </div>
 
@@ -787,10 +947,10 @@
             <span class="setting-label">Modo de tonalidad</span>
             <select id="progKeyPolicy">
               <option value="fixed">Una sola tonalidad (Fija)</option>
-              <option value="random" selected>Tonalidad aleatoria cada vez</option>
+              <option value="random">Tonalidad aleatoria cada vez</option>
             </select>
           </div>
-          <div class="setting-row hidden" id="progFixedKeyRow">
+          <div class="setting-row" id="progFixedKeyRow">
             <span class="setting-label">Tonalidad fija</span>
             <select id="progFixedKey"></select>
           </div>
@@ -798,7 +958,7 @@
             <span class="setting-label">Acordes por progresión</span>
             <select id="progLen">
               <option value="3">3 acordes</option>
-              <option value="4" selected>4 acordes</option>
+              <option value="4">4 acordes</option>
               <option value="5">5 acordes</option>
               <option value="6">6 acordes</option>
             </select>
@@ -807,14 +967,14 @@
             <span class="setting-label">Velocidad</span>
             <select id="progSpeed">
               <option value="1.15">Lenta</option>
-              <option value="0.88" selected>Media</option>
+              <option value="0.88">Media</option>
               <option value="0.65">Rápida</option>
             </select>
           </div>
           <div class="setting-row">
             <span class="setting-label">Empezar siempre en tónica (I / i)</span>
             <label class="switch">
-              <input type="checkbox" id="progStartTonic" checked />
+              <input type="checkbox" id="progStartTonic" />
               <span class="slider"></span>
             </label>
           </div>
@@ -836,7 +996,7 @@
             <span class="setting-label">Preajustes de grados</span>
             <div class="chip-wrap">
               <button class="chip" id="progPresetBasic">I–IV–V–vi</button>
-              <button class="chip active" id="progPresetAll">Todos (7)</button>
+              <button class="chip" id="progPresetAll">Todos (7)</button>
             </div>
           </div>
           <div>
@@ -863,7 +1023,7 @@
       </div>
 
       <div class="card">
-        <div class="section-subtitle" id="progPadTitle">Selecciona los grados en orden (silencioso)</div>
+        <div class="section-subtitle"><span id="progPadTitle">Selecciona los grados en orden (silencioso)</span></div>
         <div class="grid-prog" id="progButtonsGrid"></div>
 
         <div class="seq-controls">
@@ -873,9 +1033,155 @@
         </div>
       </div>
     </section>
+
+    <!-- ================================================= -->
+    <!-- VISTA 5: PROGRESO, MÉTRICAS, SRS Y RESPALDO       -->
+    <!-- ================================================= -->
+    <section class="view" id="view-progress">
+      <!-- Meta diaria y KPIs -->
+      <div class="card">
+        <div class="section-subtitle">
+          <span>Resumen de Entrenamiento</span>
+          <select id="dailyGoalSelect" style="padding:3px 8px; font-size:11px;">
+            <option value="20">Meta: 20/día</option>
+            <option value="40">Meta: 40/día</option>
+            <option value="60">Meta: 60/día</option>
+            <option value="100">Meta: 100/día</option>
+          </select>
+        </div>
+        <div class="hero-progress">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 100 100" width="96" height="96">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="var(--surface-3)" stroke-width="9" />
+              <circle id="goalRingCircle" cx="50" cy="50" r="42" fill="none" stroke="var(--accent)"
+                stroke-width="9" stroke-linecap="round"
+                stroke-dasharray="263.9" stroke-dashoffset="263.9"
+                transform="rotate(-90 50 50)" />
+            </svg>
+            <div class="ring-center">
+              <div class="ring-val" id="kpiTodayCount">0/40</div>
+              <div class="ring-lbl">Hoy</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-num" id="kpiGlobalAcc">0%</div>
+              <div class="kpi-lbl" id="kpiGlobalTotal">0 ejercicios</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-num" id="kpiDayStreak">0 días</div>
+              <div class="kpi-lbl" id="kpiBestDayStreak">Récord: 0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-num" id="kpiTotalTime">0 min</div>
+              <div class="kpi-lbl">Tiempo activo</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-num" id="kpiAvgRt">—</div>
+              <div class="kpi-lbl">Reacción prom.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfica de últimos 14 días -->
+      <div class="card">
+        <div class="section-subtitle">
+          <span>Actividad y Precisión (Últimos 14 días)</span>
+        </div>
+        <div class="chart-wrap" id="trendChartContainer"></div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:rgba(56,189,248,0.45);"></span>Ejercicios/día</span>
+          <span><span class="legend-dot" style="background:#22c55e;"></span>Precisión (%)</span>
+        </div>
+      </div>
+
+      <!-- Resumen por sección -->
+      <div class="card">
+        <div class="section-subtitle"><span>Rendimiento por Área</span></div>
+        <div class="sec-summary-grid" id="secSummaryGrid"></div>
+      </div>
+
+      <!-- Puntos débiles y Matriz de Confusión -->
+      <div class="card">
+        <div class="section-subtitle">
+          <span>Puntos Débiles (Priorizados por SRS)</span>
+        </div>
+        <div class="mastery-list" id="weakItemsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-subtitle"><span>Confusiones Más Frecuentes</span></div>
+        <div class="mastery-list" id="confusionsList"></div>
+      </div>
+
+      <!-- Mapa de dominio completo -->
+      <div class="card">
+        <div class="section-subtitle">
+          <span>Mapa de Dominio Detallado</span>
+          <select id="masteryCatSelect" style="padding:4px 8px; font-size:11.5px;">
+            <option value="deg_major">Grados (Mayor)</option>
+            <option value="deg_minor">Grados (Menor)</option>
+            <option value="intervals">Intervalos</option>
+            <option value="chords_q">Acordes (Calidad)</option>
+            <option value="chords_inv">Acordes (Inversión)</option>
+            <option value="prog_major">Progresiones (Mayor)</option>
+            <option value="prog_minor">Progresiones (Menor)</option>
+          </select>
+        </div>
+        <div class="mastery-list" id="masteryDetailList"></div>
+      </div>
+
+      <!-- Preferencias globales, Respaldo JSON y Reinicio -->
+      <div class="card">
+        <div class="section-subtitle"><span>Preferencias Globales y Respaldo</span></div>
+        <div style="display:flex; flex-direction:column; gap:11px; margin-bottom:12px;">
+          <div class="setting-row">
+            <span class="setting-label">Repaso inteligente (priorizar fallos)</span>
+            <label class="switch">
+              <input type="checkbox" id="globalSrsSwitch" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Modo OLED / Audífonos (no suspender)</span>
+            <label class="switch">
+              <input type="checkbox" id="globalDimSwitch" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="action-row" style="margin-bottom:8px;">
+          <button class="btn btn-primary" id="exportFileBtn">⬇ Descargar JSON</button>
+          <button class="btn btn-secondary" id="copyJsonBtn">📋 Copiar JSON</button>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-secondary" id="importFileBtn">⬆ Importar archivo</button>
+          <button class="btn btn-secondary" id="togglePasteBtn">📥 Pegar JSON</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <div id="pasteBoxWrap" class="hidden">
+          <textarea id="pasteJsonArea" class="backup-area" placeholder="Pega aquí tu respaldo JSON y pulsa Restaurar..."></textarea>
+          <div class="action-row" style="margin-top:8px;">
+            <button class="btn btn-primary" id="applyPasteBtn">Restaurar desde texto</button>
+          </div>
+        </div>
+
+        <div class="action-row" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+          <button class="btn btn-danger-outline" id="resetStatsBtn">🗑 Reiniciar progreso</button>
+          <button class="btn btn-danger-outline" id="resetSettingsBtn">↺ Reiniciar ajustes</button>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <!-- BARRA INFERIOR ESTILO iOS (4 PESTAÑAS) -->
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- BARRA INFERIOR ESTILO iOS (5 PESTAÑAS) -->
   <nav class="tab-bar">
     <div class="tab-bar-inner">
       <button class="tab-btn active" data-tab="degrees">
@@ -892,7 +1198,11 @@
       </button>
       <button class="tab-btn" data-tab="progressions">
         <span class="tab-ico">🔁</span>
-        <span>Progresiones</span>
+        <span>Progres.</span>
+      </button>
+      <button class="tab-btn" data-tab="progress">
+        <span class="tab-ico">📊</span>
+        <span>Progreso</span>
       </button>
     </div>
   </nav>
@@ -900,7 +1210,41 @@
   <script>
     (() => {
       // =====================================================
-      // REGISTRO DE SERVICE WORKER Y ESTADO OFFLINE
+      // UTILIDADES GENERALES Y FECHA LOCAL
+      // =====================================================
+      function localDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function offsetDateKey(daysAgo) {
+        const d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() - daysAgo);
+        return localDateKey(d);
+      }
+
+      function formatDuration(sec) {
+        const totalMin = Math.floor(sec / 60);
+        if (totalMin < 60) return `${totalMin} min`;
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return `${h}h ${m}m`;
+      }
+
+      let toastTimer = null;
+      const toastEl = document.getElementById("toast");
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2300);
+      }
+
+      // =====================================================
+      // SERVICE WORKER, OFFLINE Y STORAGE PERSISTENTE EN iOS
       // =====================================================
       const offlineDot = document.getElementById("offlineDot");
       const offlineText = document.getElementById("offlineText");
@@ -911,10 +1255,10 @@
           offlineText.textContent = "Modo sin conexión activo";
         } else if (swReady) {
           offlineDot.className = "offline-dot ready";
-          offlineText.textContent = "Offline listo en este dispositivo";
+          offlineText.textContent = "Offline listo · Guardado en iPhone";
         } else {
           offlineDot.className = "offline-dot";
-          offlineText.textContent = "Requiere HTTPS / GitHub Pages para offline";
+          offlineText.textContent = "Guardado local activo";
         }
       }
 
@@ -929,8 +1273,33 @@
         updateOfflineIndicator(false);
       }
 
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+
       window.addEventListener("online", () => updateOfflineIndicator(Boolean(navigator.serviceWorker && navigator.serviceWorker.controller)));
       window.addEventListener("offline", () => updateOfflineIndicator(true));
+
+      // Wake Lock para Modo OLED / Audífonos
+      let wakeLockSentinel = null;
+      async function syncWakeLock(enable) {
+        if (!("wakeLock" in navigator)) return;
+        try {
+          if (enable && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+            wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
+          } else if (!enable && wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch (_) {}
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && db.settings.dimMode) {
+          syncWakeLock(true);
+        }
+      });
 
       // =====================================================
       // CONSTANTES MUSICALES
@@ -1016,7 +1385,6 @@
         { idx: 3, short: "3ª Inversión", sub: "7ª en bajo (solo 7ª)" }
       ];
 
-      // Grados diatónicos para Progresiones
       const PROG_DEGREES = {
         major: [
           { idx: 0, st: 0,  rom3: "I",    rom7: "Imaj7",  triad: [0,4,7], sev: [0,4,7,11], suf3: "",  suf7: "maj7", func: "Tónica",   basic: true  },
@@ -1038,6 +1406,60 @@
         ]
       };
 
+      const CAT_META = {
+        deg_major:  { label: "Grados Mayor", tab: "degrees" },
+        deg_minor:  { label: "Grados Menor", tab: "degrees" },
+        intervals:  { label: "Intervalos",   tab: "intervals" },
+        chords_q:   { label: "Calidad",      tab: "chords" },
+        chords_inv: { label: "Inversión",    tab: "chords" },
+        prog_major: { label: "Prog. Mayor",  tab: "progressions" },
+        prog_minor: { label: "Prog. Menor",  tab: "progressions" }
+      };
+
+      function getItemLabel(cat, key) {
+        const k = String(key);
+        if (cat === "deg_major") {
+          const d = DEGREE_INFO_MAJOR.find(x => String(x.st) === k);
+          return d ? `Grado ${d.num} (${d.solf})` : k;
+        }
+        if (cat === "deg_minor") {
+          const d = DEGREE_INFO_MINOR.find(x => String(x.st) === k);
+          return d ? `Grado ${d.num} (${d.solf})` : k;
+        }
+        if (cat === "intervals") {
+          const iv = INTERVALS.find(x => String(x.st) === k);
+          return iv ? `${iv.short} · ${iv.name}` : k;
+        }
+        if (cat === "chords_q") {
+          const c = CHORDS.find(x => x.id === k);
+          return c ? c.name : k;
+        }
+        if (cat === "chords_inv") {
+          const inv = INVERSIONS.find(x => String(x.idx) === k);
+          return inv ? inv.short : k;
+        }
+        if (cat === "prog_major") {
+          const d = PROG_DEGREES.major.find(x => String(x.idx) === k);
+          return d ? d.rom3 : k;
+        }
+        if (cat === "prog_minor") {
+          const d = PROG_DEGREES.minor.find(x => String(x.idx) === k);
+          return d ? d.rom3 : k;
+        }
+        return k;
+      }
+
+      function getAllCategoryKeys(cat) {
+        if (cat === "deg_major") return DEGREE_INFO_MAJOR.map(d => String(d.st));
+        if (cat === "deg_minor") return DEGREE_INFO_MINOR.map(d => String(d.st));
+        if (cat === "intervals") return INTERVALS.map(i => String(i.st));
+        if (cat === "chords_q") return CHORDS.map(c => c.id);
+        if (cat === "chords_inv") return INVERSIONS.map(i => String(i.idx));
+        if (cat === "prog_major") return PROG_DEGREES.major.map(d => String(d.idx));
+        if (cat === "prog_minor") return PROG_DEGREES.minor.map(d => String(d.idx));
+        return [];
+      }
+
       function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
       function pcToName(pc, useFlat = false) {
         const arr = useFlat ? FLAT_NAMES : SHARP_NAMES;
@@ -1048,6 +1470,254 @@
       }
       function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
       function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+      // =====================================================
+      // BASE DE DATOS LOCAL (PERSISTENCIA + SRS + MÉTRICAS)
+      // =====================================================
+      const DB_KEY = "audiacion_ios_db_v3";
+
+      function defaultSettings() {
+        return {
+          smartReview: true,
+          dimMode: false,
+          dailyGoal: 40,
+          degrees: {
+            mode: "single",
+            keyPolicy: "fixed",
+            fixedKeyIdx: 0,
+            scaleMode: "major",
+            seqLen: 4,
+            seqSpeed: 0.46,
+            chromatic: false,
+            autoResolve: true,
+            alwaysCadence: true
+          },
+          intervals: {
+            playMode: "asc",
+            enabledSts: INTERVALS.map(i => i.st)
+          },
+          chords: {
+            task: "both",
+            playMode: "harm",
+            enabledQualities: ["maj", "min", "dim"],
+            enabledInvs: [0, 1, 2]
+          },
+          progressions: {
+            scaleMode: "major",
+            keyPolicy: "random",
+            fixedKeyIdx: 0,
+            length: 4,
+            speed: 0.88,
+            startOnTonic: true,
+            preCadence: false,
+            useSevenths: false,
+            enabledIdxs: [0, 1, 2, 3, 4, 5, 6]
+          }
+        };
+      }
+
+      function defaultStats() {
+        const empty = () => ({ right: 0, total: 0, streak: 0, bestStreak: 0, totalRtMs: 0, rtCount: 0 });
+        return {
+          degrees: empty(),
+          intervals: empty(),
+          chords: empty(),
+          progressions: empty()
+        };
+      }
+
+      function createFreshDB() {
+        return {
+          version: 3,
+          settings: defaultSettings(),
+          stats: defaultStats(),
+          items: {},
+          confusions: {},
+          daily: {},
+          meta: {
+            createdAt: new Date().toISOString(),
+            lastPracticeDate: null,
+            dayStreak: 0,
+            bestDayStreak: 0
+          }
+        };
+      }
+
+      function deepMergeSettings(base, incoming) {
+        if (!incoming || typeof incoming !== "object") return base;
+        const out = { ...base };
+        for (const k of Object.keys(base)) {
+          if (incoming[k] === undefined) continue;
+          if (typeof base[k] === "object" && !Array.isArray(base[k]) && base[k] !== null) {
+            out[k] = deepMergeSettings(base[k], incoming[k]);
+          } else {
+            out[k] = incoming[k];
+          }
+        }
+        return out;
+      }
+
+      function loadDB() {
+        const fresh = createFreshDB();
+        try {
+          const raw = localStorage.getItem(DB_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            fresh.settings = deepMergeSettings(defaultSettings(), parsed.settings);
+            if (parsed.stats) {
+              for (const sec of Object.keys(fresh.stats)) {
+                if (parsed.stats[sec]) {
+                  fresh.stats[sec] = { ...fresh.stats[sec], ...parsed.stats[sec] };
+                }
+              }
+            }
+            if (parsed.items && typeof parsed.items === "object") fresh.items = parsed.items;
+            if (parsed.confusions && typeof parsed.confusions === "object") fresh.confusions = parsed.confusions;
+            if (parsed.daily && typeof parsed.daily === "object") fresh.daily = parsed.daily;
+            if (parsed.meta && typeof parsed.meta === "object") fresh.meta = { ...fresh.meta, ...parsed.meta };
+            return fresh;
+          }
+
+          // Migrar estadísticas previas v2/v1 si existían
+          const legacyRaw = localStorage.getItem("audiacion_ios_stats_v2") || localStorage.getItem("audiacion_ios_stats_v1");
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            for (const sec of Object.keys(fresh.stats)) {
+              if (legacy[sec]) {
+                fresh.stats[sec].right = legacy[sec].right || 0;
+                fresh.stats[sec].total = legacy[sec].total || 0;
+                fresh.stats[sec].streak = legacy[sec].streak || 0;
+                fresh.stats[sec].bestStreak = legacy[sec].streak || 0;
+              }
+            }
+          }
+        } catch (_) {}
+        return fresh;
+      }
+
+      let db = loadDB();
+
+      function saveDB() {
+        try {
+          localStorage.setItem(DB_KEY, JSON.stringify(db));
+        } catch (_) {}
+      }
+
+      // Algoritmo de Repaso Inteligente (SRS ponderado por tasa de error, lentitud y tiempo sin ver)
+      function computeItemWeight(cat, key) {
+        const rec = db.items[cat] && db.items[cat][String(key)];
+        if (!rec || rec.total === 0) return 2.4; // Promover ítems nuevos
+
+        const wrong = rec.total - rec.right;
+        const smoothedErr = (wrong + 0.75) / (rec.total + 1.5);
+        const hoursSince = rec.lastSeen ? Math.max(0, (Date.now() - rec.lastSeen) / 3600000) : 24;
+        const recencyBoost = Math.min(1.5, Math.log1p(hoursSince / 6) * 0.45);
+        const avgRt = rec.rtCount > 0 ? (rec.rtSumMs / rec.rtCount) : 2000;
+        const slowBoost = avgRt > 3500 ? Math.min(0.7, (avgRt - 3500) / 5000) : 0;
+
+        return 0.22 + 4.8 * Math.pow(smoothedErr, 1.3) + recencyBoost + slowBoost;
+      }
+
+      function pickSmart(arr, cat, keyFn, avoidKey = null) {
+        if (!arr.length) return null;
+        let pool = arr;
+        if (avoidKey !== null && arr.length > 1) {
+          const filtered = arr.filter(x => String(keyFn(x)) !== String(avoidKey));
+          if (filtered.length) pool = filtered;
+        }
+        if (!db.settings.smartReview) {
+          return pickRandom(pool);
+        }
+        const weights = pool.map(x => computeItemWeight(cat, keyFn(x)));
+        const total = weights.reduce((a, b) => a + b, 0);
+        let r = Math.random() * total;
+        for (let i = 0; i < pool.length; i++) {
+          r -= weights[i];
+          if (r <= 0) return pool[i];
+        }
+        return pool[pool.length - 1];
+      }
+
+      function recordItemAttempt(cat, targetKey, isCorrect, pickedKey = null, rtMs = null) {
+        const tk = String(targetKey);
+        if (!db.items[cat]) db.items[cat] = {};
+        if (!db.items[cat][tk]) {
+          db.items[cat][tk] = { right: 0, total: 0, rtSumMs: 0, rtCount: 0, lastSeen: 0 };
+        }
+        const rec = db.items[cat][tk];
+        rec.total += 1;
+        if (isCorrect) rec.right += 1;
+        rec.lastSeen = Date.now();
+        if (rtMs !== null && rtMs > 100 && rtMs < 30000) {
+          rec.rtSumMs += rtMs;
+          rec.rtCount += 1;
+        }
+
+        if (!isCorrect && pickedKey !== null && String(pickedKey) !== tk) {
+          if (!db.confusions[cat]) db.confusions[cat] = {};
+          const pair = `${tk}|${String(pickedKey)}`;
+          db.confusions[cat][pair] = (db.confusions[cat][pair] || 0) + 1;
+        }
+      }
+
+      function updateDailyStreak() {
+        const today = localDateKey();
+        const yesterday = offsetDateKey(1);
+        const last = db.meta.lastPracticeDate;
+
+        if (last === today) {
+          // Ya contó hoy
+        } else if (last === yesterday) {
+          db.meta.dayStreak = (db.meta.dayStreak || 0) + 1;
+          db.meta.lastPracticeDate = today;
+        } else {
+          db.meta.dayStreak = 1;
+          db.meta.lastPracticeDate = today;
+        }
+        if (db.meta.dayStreak > (db.meta.bestDayStreak || 0)) {
+          db.meta.bestDayStreak = db.meta.dayStreak;
+        }
+      }
+
+      function getEffectiveDayStreak() {
+        const today = localDateKey();
+        const yesterday = offsetDateKey(1);
+        const last = db.meta.lastPracticeDate;
+        if (last === today || last === yesterday) return db.meta.dayStreak || 0;
+        return 0;
+      }
+
+      function recordSectionResult(section, isCorrect, rtMs = null, audioSec = 2.0) {
+        const s = db.stats[section];
+        s.total += 1;
+        if (isCorrect) {
+          s.right += 1;
+          s.streak += 1;
+          if (s.streak > s.bestStreak) s.bestStreak = s.streak;
+        } else {
+          s.streak = 0;
+        }
+        if (rtMs !== null && rtMs > 100 && rtMs < 30000) {
+          s.totalRtMs += rtMs;
+          s.rtCount += 1;
+        }
+
+        // Registro diario
+        const today = localDateKey();
+        if (!db.daily[today]) {
+          db.daily[today] = { right: 0, total: 0, activeSec: 0, bySection: {} };
+        }
+        const day = db.daily[today];
+        day.total += 1;
+        if (isCorrect) day.right += 1;
+        const spentSec = Math.min(40, Math.max(1.5, ((rtMs || 2500) / 1000) + audioSec));
+        day.activeSec = Math.round((day.activeSec + spentSec) * 10) / 10;
+        day.bySection[section] = (day.bySection[section] || 0) + 1;
+
+        updateDailyStreak();
+        saveDB();
+        renderHeaderStats();
+      }
 
       // =====================================================
       // MOTOR DE AUDIO (WEB AUDIO API OPTIMIZADO PARA iOS)
@@ -1170,62 +1840,25 @@
       const synth = new PianoSynth();
 
       // =====================================================
-      // ESTADÍSTICAS PERSISTENTES
+      // NAVEGACIÓN, HEADER Y PREFERENCIAS GLOBALES
       // =====================================================
-      const STATS_KEY = "audiacion_ios_stats_v2";
-      const stats = {
-        degrees:      { right: 0, total: 0, streak: 0 },
-        intervals:    { right: 0, total: 0, streak: 0 },
-        chords:       { right: 0, total: 0, streak: 0 },
-        progressions: { right: 0, total: 0, streak: 0 }
-      };
-      try {
-        const saved = JSON.parse(localStorage.getItem(STATS_KEY) || localStorage.getItem("audiacion_ios_stats_v1"));
-        if (saved) {
-          for (const k of Object.keys(stats)) {
-            if (saved[k]) stats[k] = saved[k];
-          }
-        }
-      } catch (_) {}
-
       let activeTab = "degrees";
       const headerTitle = document.getElementById("headerTitle");
+      const headerStatPill = document.getElementById("headerStatPill");
       const statPct = document.getElementById("statPct");
       const statStreak = document.getElementById("statStreak");
       const settingsToggleBtn = document.getElementById("settingsToggleBtn");
+      const srsToggleBtn = document.getElementById("srsToggleBtn");
+      const dimToggleBtn = document.getElementById("dimToggleBtn");
+      const globalSrsSwitch = document.getElementById("globalSrsSwitch");
+      const globalDimSwitch = document.getElementById("globalDimSwitch");
 
-      function saveStats() {
-        try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (_) {}
-      }
-
-      function recordResult(section, isCorrect) {
-        const s = stats[section];
-        s.total += 1;
-        if (isCorrect) {
-          s.right += 1;
-          s.streak += 1;
-        } else {
-          s.streak = 0;
-        }
-        saveStats();
-        renderHeaderStats();
-      }
-
-      function renderHeaderStats() {
-        const s = stats[activeTab];
-        const pct = s.total > 0 ? Math.round((s.right / s.total) * 100) : 0;
-        statPct.textContent = `${pct}%`;
-        statStreak.textContent = String(s.streak);
-      }
-
-      // =====================================================
-      // NAVEGACIÓN ENTRE PESTAÑAS Y AJUSTES
-      // =====================================================
       const tabTitles = {
         degrees: "Grados Tonales",
         intervals: "Intervalos",
         chords: "Acordes e Inversiones",
-        progressions: "Progresiones Diatónicas"
+        progressions: "Progresiones",
+        progress: "Progreso y Métricas"
       };
 
       const settingsPanels = {
@@ -1235,26 +1868,86 @@
         progressions: document.getElementById("progSettings")
       };
 
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          synth.stopAll();
-          activeTab = btn.dataset.tab;
-          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-          document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${activeTab}`));
-          headerTitle.textContent = tabTitles[activeTab];
-          const isOpen = settingsPanels[activeTab].classList.contains("open");
+      function applyGlobalPreferences() {
+        srsToggleBtn.classList.toggle("active", db.settings.smartReview);
+        globalSrsSwitch.checked = db.settings.smartReview;
+
+        document.body.classList.toggle("dim-mode", db.settings.dimMode);
+        dimToggleBtn.classList.toggle("active", db.settings.dimMode);
+        globalDimSwitch.checked = db.settings.dimMode;
+        syncWakeLock(db.settings.dimMode);
+      }
+
+      function toggleSRS() {
+        db.settings.smartReview = !db.settings.smartReview;
+        saveDB();
+        applyGlobalPreferences();
+        showToast(db.settings.smartReview ? "🧠 Repaso inteligente activado" : "Repaso uniforme (aleatorio)");
+      }
+
+      function toggleDimMode() {
+        db.settings.dimMode = !db.settings.dimMode;
+        saveDB();
+        applyGlobalPreferences();
+        showToast(db.settings.dimMode ? "🌙 Modo OLED / Audífonos activo" : "Modo visual estándar");
+      }
+
+      srsToggleBtn.addEventListener("click", toggleSRS);
+      globalSrsSwitch.addEventListener("change", () => {
+        db.settings.smartReview = globalSrsSwitch.checked;
+        saveDB();
+        applyGlobalPreferences();
+      });
+
+      dimToggleBtn.addEventListener("click", toggleDimMode);
+      globalDimSwitch.addEventListener("change", () => {
+        db.settings.dimMode = globalDimSwitch.checked;
+        saveDB();
+        applyGlobalPreferences();
+      });
+
+      function renderHeaderStats() {
+        if (activeTab === "progress") {
+          headerStatPill.classList.add("hidden");
+          settingsToggleBtn.classList.add("hidden");
+          return;
+        }
+        headerStatPill.classList.remove("hidden");
+        settingsToggleBtn.classList.remove("hidden");
+        const s = db.stats[activeTab];
+        const pct = s.total > 0 ? Math.round((s.right / s.total) * 100) : 0;
+        statPct.textContent = `${pct}%`;
+        statStreak.textContent = String(s.streak);
+      }
+
+      function switchTab(tabName) {
+        synth.stopAll();
+        activeTab = tabName;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+        document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${tabName}`));
+        headerTitle.textContent = tabTitles[tabName];
+
+        if (settingsPanels[tabName]) {
+          const isOpen = settingsPanels[tabName].classList.contains("open");
           settingsToggleBtn.classList.toggle("active", isOpen);
-          renderHeaderStats();
-        });
+        } else {
+          settingsToggleBtn.classList.remove("active");
+        }
+        renderHeaderStats();
+        if (tabName === "progress") renderProgressDashboard();
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
 
       settingsToggleBtn.addEventListener("click", () => {
         const panel = settingsPanels[activeTab];
+        if (!panel) return;
         const open = panel.classList.toggle("open");
         settingsToggleBtn.classList.toggle("active", open);
       });
 
-      // Helper para llenar selects de tonalidad
       function populateKeySelect(sel) {
         KEYS.forEach((k, i) => {
           const opt = document.createElement("option");
@@ -1270,17 +1963,7 @@
       const degFixedKeySelect = document.getElementById("degFixedKey");
       populateKeySelect(degFixedKeySelect);
 
-      const degState = {
-        mode: "single",
-        keyPolicy: "fixed",
-        fixedKeyIdx: 0,
-        scaleMode: "major",
-        seqLen: 4,
-        seqSpeed: 0.46,
-        chromatic: false,
-        autoResolve: true,
-        alwaysCadence: true,
-
+      const degRuntime = {
         started: false,
         answered: false,
         currentKey: KEYS[0],
@@ -1288,7 +1971,10 @@
         cadencePlayedForKey: null,
         targetMidis: [],
         targetSts: [],
-        userSeq: []
+        lastSingleSt: null,
+        userSeq: [],
+        targetStartMs: 0,
+        audioDurSec: 2.5
       };
 
       const degKeyBadge = document.getElementById("degKeyBadge");
@@ -1300,23 +1986,39 @@
       const degReplayNoteBtn = document.getElementById("degReplayNoteBtn");
       const degRevealBtn = document.getElementById("degRevealBtn");
       const degNextBtn = document.getElementById("degNextBtn");
+      const degPreEvalRow = document.getElementById("degPreEvalRow");
       const degButtonsGrid = document.getElementById("degButtonsGrid");
       const degPadCard = document.getElementById("degPadCard");
       const degPadTitle = document.getElementById("degPadTitle");
       const degSeqControls = document.getElementById("degSeqControls");
 
-      function getDegreeTable() {
-        return degState.scaleMode === "minor" ? DEGREE_INFO_MINOR : DEGREE_INFO_MAJOR;
-      }
-
+      function degCfg() { return db.settings.degrees; }
+      function degCat() { return degCfg().scaleMode === "minor" ? "deg_minor" : "deg_major"; }
+      function getDegreeTable() { return degCfg().scaleMode === "minor" ? DEGREE_INFO_MINOR : DEGREE_INFO_MAJOR; }
       function getActiveDegrees() {
         const tbl = getDegreeTable();
-        return degState.chromatic ? tbl : tbl.filter(d => d.diatonic);
+        return degCfg().chromatic ? tbl : tbl.filter(d => d.diatonic);
+      }
+
+      function syncDegControlsFromDB() {
+        const c = degCfg();
+        document.querySelectorAll("#degModeSeg button").forEach(b => b.classList.toggle("active", b.dataset.val === c.mode));
+        document.getElementById("degKeyPolicy").value = c.keyPolicy;
+        document.getElementById("degFixedKeyRow").classList.toggle("hidden", c.keyPolicy === "random");
+        degFixedKeySelect.value = String(c.fixedKeyIdx);
+        document.getElementById("degScaleMode").value = c.scaleMode;
+        document.getElementById("degSeqLen").value = String(c.seqLen);
+        document.getElementById("degSeqSpeed").value = String(c.seqSpeed);
+        document.getElementById("degChromatic").checked = c.chromatic;
+        document.getElementById("degAutoResolve").checked = c.autoResolve;
+        document.getElementById("degAlwaysCadence").checked = c.alwaysCadence;
+        renderDegreeButtons();
+        updateDegUIForMode();
       }
 
       function renderDegreeButtons() {
         const list = getActiveDegrees();
-        degButtonsGrid.className = degState.chromatic ? "grid-chromatic" : "grid-degrees";
+        degButtonsGrid.className = degCfg().chromatic ? "grid-chromatic" : "grid-degrees";
         degButtonsGrid.innerHTML = "";
         list.forEach(d => {
           const b = document.createElement("button");
@@ -1329,33 +2031,35 @@
       }
 
       function updateDegUIForMode() {
-        const isSeq = degState.mode === "sequence";
-        const isPre = degState.mode === "preaudiation";
+        const c = degCfg();
+        const isSeq = c.mode === "sequence";
+        const isPre = c.mode === "preaudiation";
         degPadCard.classList.toggle("hidden", isPre);
-        degSeqSlots.classList.toggle("hidden", !isSeq || !degState.started);
+        degSeqSlots.classList.toggle("hidden", !isSeq || !degRuntime.started);
         degSeqControls.classList.toggle("hidden", !isSeq);
         degPadTitle.textContent = isSeq
-          ? `Ingresa los ${degState.seqLen} grados en orden (silencioso)`
+          ? `Ingresa los ${c.seqLen} grados en orden (silencioso)`
           : "Selecciona el grado (Número · Do Móvil)";
       }
 
       function renderSeqSlots(validated = false) {
         const tbl = getDegreeTable();
+        const len = degCfg().seqLen;
         degSeqSlots.innerHTML = "";
-        for (let i = 0; i < degState.seqLen; i++) {
+        for (let i = 0; i < len; i++) {
           const slot = document.createElement("div");
           slot.className = "seq-slot";
           if (!validated) {
-            if (i < degState.userSeq.length) {
-              const info = tbl.find(d => d.st === degState.userSeq[i]);
+            if (i < degRuntime.userSeq.length) {
+              const info = tbl.find(d => d.st === degRuntime.userSeq[i]);
               slot.textContent = info.num;
             } else {
               slot.textContent = "·";
-              if (i === degState.userSeq.length) slot.classList.add("current");
+              if (i === degRuntime.userSeq.length) slot.classList.add("current");
             }
           } else {
-            const u = degState.userSeq[i];
-            const t = degState.targetSts[i];
+            const u = degRuntime.userSeq[i];
+            const t = degRuntime.targetSts[i];
             const uInfo = tbl.find(d => d.st === u);
             const tInfo = tbl.find(d => d.st === t);
             if (u === t) {
@@ -1371,30 +2075,33 @@
       }
 
       function generateDegreeQuestion() {
-        degState.started = true;
-        degState.answered = false;
-        degState.userSeq = [];
+        const c = degCfg();
+        degRuntime.started = true;
+        degRuntime.answered = false;
+        degRuntime.userSeq = [];
+        degPreEvalRow.classList.add("hidden");
 
-        const prevKeyPc = degState.currentKey.pc;
-        if (degState.keyPolicy === "random") {
-          degState.currentKey = pickRandom(KEYS.filter(k => k.pc !== prevKeyPc));
+        const prevKeyPc = degRuntime.currentKey.pc;
+        if (c.keyPolicy === "random") {
+          degRuntime.currentKey = pickRandom(KEYS.filter(k => k.pc !== prevKeyPc));
         } else {
-          degState.currentKey = KEYS[degState.fixedKeyIdx];
+          degRuntime.currentKey = KEYS[c.fixedKeyIdx];
         }
 
-        const isMinor = degState.scaleMode === "minor";
+        const isMinor = c.scaleMode === "minor";
         const modeTxt = isMinor ? "Menor · i–iv–V–i" : "Mayor · I–IV–V–I";
-        degKeyBadge.textContent = `Tonalidad: ${degState.currentKey.label} ${modeTxt}`;
+        degKeyBadge.textContent = `Tonalidad: ${degRuntime.currentKey.label} ${modeTxt}`;
 
         const active = getActiveDegrees();
-        const tonicUp = degState.currentKey.pc <= 5 ? 60 + degState.currentKey.pc : 48 + degState.currentKey.pc;
-        degState.tonicUp = tonicUp;
+        const tonicUp = degRuntime.currentKey.pc <= 5 ? 60 + degRuntime.currentKey.pc : 48 + degRuntime.currentKey.pc;
+        degRuntime.tonicUp = tonicUp;
 
-        if (degState.mode === "sequence") {
+        if (c.mode === "sequence") {
           const seqSts = [];
           const seqMidis = [];
-          let currIdx = randInt(0, active.length - 1);
-          for (let i = 0; i < degState.seqLen; i++) {
+          const firstDeg = pickSmart(active, degCat(), d => d.st);
+          let currIdx = active.findIndex(d => d.st === firstDeg.st);
+          for (let i = 0; i < c.seqLen; i++) {
             if (i > 0) {
               const step = Math.random() < 0.7 ? pickRandom([-2, -1, 1, 2]) : pickRandom([-4, -3, 3, 4]);
               let nextIdx = currIdx + step;
@@ -1405,13 +2112,14 @@
             seqSts.push(deg.st);
             seqMidis.push(tonicUp + deg.st);
           }
-          degState.targetSts = seqSts;
-          degState.targetMidis = seqMidis;
+          degRuntime.targetSts = seqSts;
+          degRuntime.targetMidis = seqMidis;
         } else {
-          const chosen = pickRandom(active);
-          degState.targetSts = [chosen.st];
+          const chosen = pickSmart(active, degCat(), d => d.st, degRuntime.lastSingleSt);
+          degRuntime.lastSingleSt = chosen.st;
+          degRuntime.targetSts = [chosen.st];
           const octShift = (chosen.st === 0 && Math.random() < 0.45) ? 12 : 0;
-          degState.targetMidis = [tonicUp + chosen.st + octShift];
+          degRuntime.targetMidis = [tonicUp + chosen.st + octShift];
         }
 
         degButtonsGrid.querySelectorAll(".ans-btn").forEach(b => b.classList.remove("correct", "wrong", "selected"));
@@ -1421,56 +2129,64 @@
         degPromptMain.className = "prompt-main";
 
         const needCadence =
-          degState.keyPolicy === "random" ||
-          degState.alwaysCadence ||
-          degState.cadencePlayedForKey !== `${degState.currentKey.pc}_${degState.scaleMode}`;
+          c.keyPolicy === "random" ||
+          c.alwaysCadence ||
+          degRuntime.cadencePlayedForKey !== `${degRuntime.currentKey.pc}_${c.scaleMode}`;
 
-        degState.cadencePlayedForKey = `${degState.currentKey.pc}_${degState.scaleMode}`;
+        degRuntime.cadencePlayedForKey = `${degRuntime.currentKey.pc}_${c.scaleMode}`;
 
-        if (degState.mode === "preaudiation") {
-          const deg = getDegreeTable().find(d => d.st === degState.targetSts[0]);
+        if (c.mode === "preaudiation") {
+          const deg = getDegreeTable().find(d => d.st === degRuntime.targetSts[0]);
           degReplayNoteBtn.classList.add("hidden");
           degRevealBtn.classList.remove("hidden");
           degPromptMain.classList.add("gold");
           degPromptMain.textContent = `Imagina el grado ${deg.num} (${deg.solf})`;
           degPromptSub.textContent = "Escucha la cadencia, cántalo mentalmente y pulsa Revelar";
-          synth.playCadence(degState.currentKey.pc, isMinor);
+          const res = synth.playCadence(degRuntime.currentKey.pc, isMinor);
+          degRuntime.targetStartMs = performance.now() + res.totalSec * 1000;
+          degRuntime.audioDurSec = res.totalSec;
         } else {
           degRevealBtn.classList.add("hidden");
           degReplayNoteBtn.classList.remove("hidden");
-          degPromptMain.textContent = degState.mode === "sequence"
-            ? `Escucha la secuencia (${degState.seqLen} notas)`
+          degPromptMain.textContent = c.mode === "sequence"
+            ? `Escucha la secuencia (${c.seqLen} notas)`
             : "Escucha e identifica el grado";
           degPromptSub.textContent = needCadence ? "Reproduciendo I–IV–V–I..." : "Misma tonalidad activa";
           updateDegUIForMode();
-          if (degState.mode === "sequence") renderSeqSlots(false);
+          if (c.mode === "sequence") renderSeqSlots(false);
           playDegreePrompt(needCadence);
         }
       }
 
       function playDegreePrompt(includeCadence) {
-        const isMinor = degState.scaleMode === "minor";
+        const c = degCfg();
+        const isMinor = c.scaleMode === "minor";
         let offset = 0;
         if (includeCadence) {
-          const res = synth.playCadence(degState.currentKey.pc, isMinor);
+          const res = synth.playCadence(degRuntime.currentKey.pc, isMinor);
           offset = res.totalSec + 0.18;
         } else {
           synth.stopAll();
         }
 
-        if (degState.mode === "sequence") {
-          degState.targetMidis.forEach((m, idx) => {
-            synth.playNote(m, offset + idx * degState.seqSpeed, degState.seqSpeed * 1.15, 0.34);
+        if (c.mode === "sequence") {
+          degRuntime.targetMidis.forEach((m, idx) => {
+            synth.playNote(m, offset + idx * c.seqSpeed, c.seqSpeed * 1.15, 0.34);
           });
+          const seqDur = c.seqLen * c.seqSpeed;
+          degRuntime.targetStartMs = performance.now() + (offset + seqDur * 0.7) * 1000;
+          degRuntime.audioDurSec = offset + seqDur;
         } else {
-          synth.playNote(degState.targetMidis[0], offset, 1.35, 0.36);
+          synth.playNote(degRuntime.targetMidis[0], offset, 1.35, 0.36);
+          degRuntime.targetStartMs = performance.now() + offset * 1000;
+          degRuntime.audioDurSec = offset + 1.0;
         }
       }
 
       function playResolution(st) {
         const info = getDegreeTable().find(d => d.st === st);
         if (!info) return;
-        const base = degState.tonicUp;
+        const base = degRuntime.tonicUp;
         info.res.forEach((rel, i) => {
           const dur = i === info.res.length - 1 ? 0.95 : 0.32;
           synth.playNote(base + rel, 0.12 + i * 0.28, dur, 0.30);
@@ -1478,14 +2194,18 @@
       }
 
       function onDegreeButtonTap(st, btnEl) {
-        if (!degState.started || degState.answered) return;
+        const c = degCfg();
+        if (!degRuntime.started || degRuntime.answered) return;
 
-        if (degState.mode === "single") {
-          degState.answered = true;
-          const target = degState.targetSts[0];
+        if (c.mode === "single") {
+          degRuntime.answered = true;
+          const rtMs = Math.max(200, performance.now() - degRuntime.targetStartMs);
+          const target = degRuntime.targetSts[0];
           const tInfo = getDegreeTable().find(d => d.st === target);
           const ok = st === target;
-          recordResult("degrees", ok);
+
+          recordItemAttempt(degCat(), target, ok, st, rtMs);
+          recordSectionResult("degrees", ok, rtMs, degRuntime.audioDurSec);
 
           btnEl.classList.add(ok ? "correct" : "wrong");
           if (!ok) {
@@ -1493,133 +2213,160 @@
             if (rightBtn) rightBtn.classList.add("correct");
           }
 
-          const realName = midiToName(degState.targetMidis[0], degState.currentKey.flat);
+          const realName = midiToName(degRuntime.targetMidis[0], degRuntime.currentKey.flat);
           degPromptMain.className = "prompt-main " + (ok ? "ok" : "bad");
           degPromptMain.textContent = ok
             ? `¡Correcto! Grado ${tInfo.num} (${tInfo.solf})`
             : `Era grado ${tInfo.num} (${tInfo.solf})`;
-          degPromptSub.textContent = `Nota real: ${realName} en ${degState.currentKey.label} ${degState.scaleMode === "minor" ? "Menor" : "Mayor"}`;
+          degPromptSub.textContent = `Nota: ${realName} · ${(rtMs / 1000).toFixed(1)}s`;
 
-          if (degState.autoResolve) {
+          if (c.autoResolve) {
             synth.stopAll();
             playResolution(target);
           }
           degNextBtn.classList.remove("hidden");
-        } else if (degState.mode === "sequence") {
-          if (degState.userSeq.length < degState.seqLen) {
-            degState.userSeq.push(st);
+        } else if (c.mode === "sequence") {
+          if (degRuntime.userSeq.length < c.seqLen) {
+            degRuntime.userSeq.push(st);
             renderSeqSlots(false);
           }
         }
       }
 
       document.getElementById("degSeqBackBtn").addEventListener("click", () => {
-        if (degState.answered || degState.userSeq.length === 0) return;
-        degState.userSeq.pop();
+        if (degRuntime.answered || degRuntime.userSeq.length === 0) return;
+        degRuntime.userSeq.pop();
         renderSeqSlots(false);
       });
 
       document.getElementById("degSeqClearBtn").addEventListener("click", () => {
-        if (degState.answered) return;
-        degState.userSeq = [];
+        if (degRuntime.answered) return;
+        degRuntime.userSeq = [];
         renderSeqSlots(false);
       });
 
       document.getElementById("degSeqCheckBtn").addEventListener("click", () => {
-        if (!degState.started || degState.answered) return;
-        if (degState.userSeq.length < degState.seqLen) {
-          degPromptSub.textContent = `Te faltan ${degState.seqLen - degState.userSeq.length} notas por ingresar.`;
+        const c = degCfg();
+        if (!degRuntime.started || degRuntime.answered) return;
+        if (degRuntime.userSeq.length < c.seqLen) {
+          degPromptSub.textContent = `Te faltan ${c.seqLen - degRuntime.userSeq.length} notas por ingresar.`;
           return;
         }
-        degState.answered = true;
+        degRuntime.answered = true;
+        const rtMs = Math.max(300, performance.now() - degRuntime.targetStartMs);
         let matches = 0;
-        for (let i = 0; i < degState.seqLen; i++) {
-          if (degState.userSeq[i] === degState.targetSts[i]) matches++;
+        for (let i = 0; i < c.seqLen; i++) {
+          const okNote = degRuntime.userSeq[i] === degRuntime.targetSts[i];
+          if (okNote) matches++;
+          recordItemAttempt(degCat(), degRuntime.targetSts[i], okNote, degRuntime.userSeq[i], null);
         }
-        const perfect = matches === degState.seqLen;
-        recordResult("degrees", perfect);
+        const perfect = matches === c.seqLen;
+        recordSectionResult("degrees", perfect, rtMs, degRuntime.audioDurSec);
         renderSeqSlots(true);
 
         degPromptMain.className = "prompt-main " + (perfect ? "ok" : "bad");
         degPromptMain.textContent = perfect
-          ? `¡Perfecto! ${matches}/${degState.seqLen}`
-          : `Acertaste ${matches} de ${degState.seqLen}`;
-        degPromptSub.textContent = `Notas: ${degState.targetMidis.map(m => midiToName(m, degState.currentKey.flat)).join(" – ")}`;
+          ? `¡Perfecto! ${matches}/${c.seqLen}`
+          : `Acertaste ${matches} de ${c.seqLen}`;
+        degPromptSub.textContent = `Notas: ${degRuntime.targetMidis.map(m => midiToName(m, degRuntime.currentKey.flat)).join(" – ")}`;
         degNextBtn.classList.remove("hidden");
       });
 
       degStartBtn.addEventListener("click", generateDegreeQuestion);
       degNextBtn.addEventListener("click", generateDegreeQuestion);
       degReplayCadenceBtn.addEventListener("click", () => {
-        if (degState.started) synth.playCadence(degState.currentKey.pc, degState.scaleMode === "minor");
+        if (degRuntime.started) synth.playCadence(degRuntime.currentKey.pc, degCfg().scaleMode === "minor");
       });
       degReplayNoteBtn.addEventListener("click", () => {
-        if (degState.started) playDegreePrompt(false);
+        if (degRuntime.started) playDegreePrompt(false);
       });
+
       degRevealBtn.addEventListener("click", () => {
-        if (!degState.started) return;
+        if (!degRuntime.started) return;
         synth.stopAll();
-        synth.playNote(degState.targetMidis[0], 0, 1.35, 0.36);
-        const deg = getDegreeTable().find(d => d.st === degState.targetSts[0]);
-        degPromptSub.textContent = `Grado ${deg.num} (${deg.solf}) → ${midiToName(degState.targetMidis[0], degState.currentKey.flat)}.`;
-        degNextBtn.classList.remove("hidden");
+        synth.playNote(degRuntime.targetMidis[0], 0, 1.35, 0.36);
+        const deg = getDegreeTable().find(d => d.st === degRuntime.targetSts[0]);
+        degPromptSub.textContent = `Grado ${deg.num} (${deg.solf}) → ${midiToName(degRuntime.targetMidis[0], degRuntime.currentKey.flat)}. ¿Coincidió con tu audiación?`;
+        if (!degRuntime.answered) {
+          degPreEvalRow.classList.remove("hidden");
+        }
       });
+
+      function handlePreEval(ok) {
+        if (degRuntime.answered) return;
+        degRuntime.answered = true;
+        const rtMs = Math.max(300, performance.now() - degRuntime.targetStartMs);
+        recordItemAttempt(degCat(), degRuntime.targetSts[0], ok, null, rtMs);
+        recordSectionResult("degrees", ok, rtMs, degRuntime.audioDurSec);
+        degPreEvalRow.classList.add("hidden");
+        degPromptMain.className = "prompt-main " + (ok ? "ok" : "bad");
+        degPromptMain.textContent = ok ? "✔ Audiación acertada" : "✖ Registrado para repasar";
+        degNextBtn.classList.remove("hidden");
+      }
+
+      document.getElementById("degPreOkBtn").addEventListener("click", () => handlePreEval(true));
+      document.getElementById("degPreBadBtn").addEventListener("click", () => handlePreEval(false));
 
       document.querySelectorAll("#degModeSeg button").forEach(b => {
         b.addEventListener("click", () => {
-          document.querySelectorAll("#degModeSeg button").forEach(x => x.classList.remove("active"));
-          b.classList.add("active");
-          degState.mode = b.dataset.val;
-          updateDegUIForMode();
-          if (degState.started) generateDegreeQuestion();
+          degCfg().mode = b.dataset.val;
+          saveDB();
+          syncDegControlsFromDB();
+          if (degRuntime.started) generateDegreeQuestion();
         });
       });
 
       document.getElementById("degKeyPolicy").addEventListener("change", e => {
-        degState.keyPolicy = e.target.value;
-        document.getElementById("degFixedKeyRow").classList.toggle("hidden", degState.keyPolicy === "random");
+        degCfg().keyPolicy = e.target.value;
+        saveDB();
+        document.getElementById("degFixedKeyRow").classList.toggle("hidden", degCfg().keyPolicy === "random");
       });
       degFixedKeySelect.addEventListener("change", e => {
-        degState.fixedKeyIdx = Number(e.target.value);
-        degState.cadencePlayedForKey = null;
+        degCfg().fixedKeyIdx = Number(e.target.value);
+        degRuntime.cadencePlayedForKey = null;
+        saveDB();
       });
       document.getElementById("degScaleMode").addEventListener("change", e => {
-        degState.scaleMode = e.target.value;
-        degState.cadencePlayedForKey = null;
+        degCfg().scaleMode = e.target.value;
+        degRuntime.cadencePlayedForKey = null;
+        saveDB();
         renderDegreeButtons();
       });
       document.getElementById("degSeqLen").addEventListener("change", e => {
-        degState.seqLen = Number(e.target.value);
+        degCfg().seqLen = Number(e.target.value);
+        saveDB();
         updateDegUIForMode();
       });
       document.getElementById("degSeqSpeed").addEventListener("change", e => {
-        degState.seqSpeed = Number(e.target.value);
+        degCfg().seqSpeed = Number(e.target.value);
+        saveDB();
       });
       document.getElementById("degChromatic").addEventListener("change", e => {
-        degState.chromatic = e.target.checked;
+        degCfg().chromatic = e.target.checked;
+        saveDB();
         renderDegreeButtons();
       });
       document.getElementById("degAutoResolve").addEventListener("change", e => {
-        degState.autoResolve = e.target.checked;
+        degCfg().autoResolve = e.target.checked;
+        saveDB();
       });
       document.getElementById("degAlwaysCadence").addEventListener("change", e => {
-        degState.alwaysCadence = e.target.checked;
+        degCfg().alwaysCadence = e.target.checked;
+        saveDB();
       });
-
-      renderDegreeButtons();
-      updateDegUIForMode();
 
       // =====================================================
       // SECCIÓN 2: INTERVALOS TRADICIONALES
       // =====================================================
-      const intState = {
-        playMode: "asc",
-        enabledSts: new Set(INTERVALS.map(i => i.st)),
+      const intRuntime = {
         started: false,
         answered: false,
         note1: 60,
         note2: 67,
-        targetSt: 7
+        targetSt: 7,
+        lastSt: null,
+        targetStartMs: 0,
+        audioDurSec: 1.5
       };
 
       const intBadge = document.getElementById("intBadge");
@@ -1632,22 +2379,41 @@
       const intButtonsGrid = document.getElementById("intButtonsGrid");
       const intFilterChips = document.getElementById("intFilterChips");
 
+      function intCfg() { return db.settings.intervals; }
+
+      function syncIntControlsFromDB() {
+        const c = intCfg();
+        document.querySelectorAll("#intPlaySeg button").forEach(b => b.classList.toggle("active", b.dataset.val === c.playMode));
+        renderIntervalUI();
+      }
+
       function renderIntervalUI() {
+        const enabledSet = new Set(intCfg().enabledSts);
         intFilterChips.innerHTML = "";
         intButtonsGrid.innerHTML = "";
+
+        const basicSet = INTERVALS.filter(i => i.basic).map(i => i.st);
+        const diaSet = INTERVALS.filter(i => i.diatonic).map(i => i.st);
+        const sameArr = (a, b) => a.length === b.length && a.every(v => b.includes(v));
+        document.getElementById("intPresetBasic").classList.toggle("active", sameArr(intCfg().enabledSts, basicSet));
+        document.getElementById("intPresetDiatonic").classList.toggle("active", sameArr(intCfg().enabledSts, diaSet));
+        document.getElementById("intPresetAll").classList.toggle("active", intCfg().enabledSts.length === INTERVALS.length);
+
         INTERVALS.forEach(iv => {
-          const active = intState.enabledSts.has(iv.st);
+          const active = enabledSet.has(iv.st);
 
           const chip = document.createElement("button");
           chip.className = "chip" + (active ? " active" : "");
           chip.textContent = iv.short;
           chip.addEventListener("click", () => {
-            if (intState.enabledSts.has(iv.st)) {
-              if (intState.enabledSts.size <= 2) return;
-              intState.enabledSts.delete(iv.st);
+            if (enabledSet.has(iv.st)) {
+              if (enabledSet.size <= 2) return;
+              enabledSet.delete(iv.st);
             } else {
-              intState.enabledSts.add(iv.st);
+              enabledSet.add(iv.st);
             }
+            intCfg().enabledSts = Array.from(enabledSet).sort((a, b) => a - b);
+            saveDB();
             renderIntervalUI();
           });
           intFilterChips.appendChild(chip);
@@ -1663,37 +2429,43 @@
 
       function playCurrentInterval(forceMelodic = false) {
         synth.stopAll();
-        if (!forceMelodic && intState.playMode === "harm") {
-          synth.playChord([intState.note1, intState.note2], 0, 1.5, 0.30, 0);
+        if (!forceMelodic && intCfg().playMode === "harm") {
+          synth.playChord([intRuntime.note1, intRuntime.note2], 0, 1.5, 0.30, 0);
+          intRuntime.targetStartMs = performance.now();
+          intRuntime.audioDurSec = 1.4;
         } else {
-          synth.playNote(intState.note1, 0, 0.72, 0.34);
-          synth.playNote(intState.note2, 0.62, 1.15, 0.34);
+          synth.playNote(intRuntime.note1, 0, 0.72, 0.34);
+          synth.playNote(intRuntime.note2, 0.62, 1.15, 0.34);
+          intRuntime.targetStartMs = performance.now() + 620;
+          intRuntime.audioDurSec = 1.6;
         }
       }
 
       function generateIntervalQuestion() {
-        intState.started = true;
-        intState.answered = false;
+        const c = intCfg();
+        intRuntime.started = true;
+        intRuntime.answered = false;
 
-        const st = pickRandom(Array.from(intState.enabledSts));
-        intState.targetSt = st;
+        const st = pickSmart(c.enabledSts, "intervals", x => x, intRuntime.lastSt);
+        intRuntime.lastSt = st;
+        intRuntime.targetSt = st;
 
-        let dir = intState.playMode;
+        let dir = c.playMode;
         if (dir === "rand") dir = Math.random() < 0.5 ? "asc" : "desc";
 
         if (dir === "desc") {
-          intState.note1 = randInt(58, 74);
-          intState.note2 = intState.note1 - st;
+          intRuntime.note1 = randInt(58, 74);
+          intRuntime.note2 = intRuntime.note1 - st;
         } else {
-          intState.note1 = randInt(48, 64);
-          intState.note2 = intState.note1 + st;
+          intRuntime.note1 = randInt(48, 64);
+          intRuntime.note2 = intRuntime.note1 + st;
         }
 
         const modeLabels = { asc: "Melódico ↑", desc: "Melódico ↓", rand: "Melódico ⇅", harm: "Armónico" };
-        intBadge.textContent = `Intervalos · ${modeLabels[intState.playMode]}`;
+        intBadge.textContent = `Intervalos · ${modeLabels[c.playMode]}`;
         intPromptMain.className = "prompt-main";
         intPromptMain.textContent = "¿Qué intervalo escuchas?";
-        intPromptSub.textContent = intState.playMode === "harm" ? "Ambas notas suenan simultáneas" : "Escucha la distancia entre las dos notas";
+        intPromptSub.textContent = c.playMode === "harm" ? "Ambas notas suenan simultáneas" : "Escucha la distancia entre las dos notas";
 
         intButtonsGrid.querySelectorAll(".ans-btn").forEach(b => b.classList.remove("correct", "wrong"));
         intStartBtn.classList.add("hidden");
@@ -1705,24 +2477,27 @@
       }
 
       function onIntervalAnswer(st, btnEl) {
-        if (!intState.started || intState.answered) return;
-        intState.answered = true;
-        const ok = st === intState.targetSt;
-        recordResult("intervals", ok);
+        if (!intRuntime.started || intRuntime.answered) return;
+        intRuntime.answered = true;
+        const rtMs = Math.max(200, performance.now() - intRuntime.targetStartMs);
+        const ok = st === intRuntime.targetSt;
+
+        recordItemAttempt("intervals", intRuntime.targetSt, ok, st, rtMs);
+        recordSectionResult("intervals", ok, rtMs, intRuntime.audioDurSec);
 
         btnEl.classList.add(ok ? "correct" : "wrong");
         if (!ok) {
-          const rightBtn = intButtonsGrid.querySelector(`[data-st="${intState.targetSt}"]`);
+          const rightBtn = intButtonsGrid.querySelector(`[data-st="${intRuntime.targetSt}"]`);
           if (rightBtn) rightBtn.classList.add("correct");
         }
 
-        const info = INTERVALS.find(i => i.st === intState.targetSt);
-        const arrow = intState.playMode === "harm" ? "+" : "→";
+        const info = INTERVALS.find(i => i.st === intRuntime.targetSt);
+        const arrow = intCfg().playMode === "harm" ? "+" : "→";
         intPromptMain.className = "prompt-main " + (ok ? "ok" : "bad");
         intPromptMain.textContent = ok ? `¡Correcto! ${info.name}` : `Era ${info.name} (${info.short})`;
-        intPromptSub.textContent = `${midiToName(intState.note1)} ${arrow} ${midiToName(intState.note2)} (${info.st} semitonos)`;
+        intPromptSub.textContent = `${midiToName(intRuntime.note1)} ${arrow} ${midiToName(intRuntime.note2)} · ${(rtMs / 1000).toFixed(1)}s`;
 
-        if (intState.playMode === "harm") intReplayMelBtn.classList.remove("hidden");
+        if (intCfg().playMode === "harm") intReplayMelBtn.classList.remove("hidden");
         intNextBtn.classList.remove("hidden");
       }
 
@@ -1733,34 +2508,33 @@
 
       document.querySelectorAll("#intPlaySeg button").forEach(b => {
         b.addEventListener("click", () => {
-          document.querySelectorAll("#intPlaySeg button").forEach(x => x.classList.remove("active"));
-          b.classList.add("active");
-          intState.playMode = b.dataset.val;
-          if (intState.started) generateIntervalQuestion();
+          intCfg().playMode = b.dataset.val;
+          saveDB();
+          syncIntControlsFromDB();
+          if (intRuntime.started) generateIntervalQuestion();
         });
       });
 
-      function setIntPreset(filterFn, activeBtnId) {
-        intState.enabledSts = new Set(INTERVALS.filter(filterFn).map(i => i.st));
-        ["intPresetBasic", "intPresetDiatonic", "intPresetAll"].forEach(id => {
-          document.getElementById(id).classList.toggle("active", id === activeBtnId);
-        });
+      document.getElementById("intPresetBasic").addEventListener("click", () => {
+        intCfg().enabledSts = INTERVALS.filter(i => i.basic).map(i => i.st);
+        saveDB();
         renderIntervalUI();
-      }
-      document.getElementById("intPresetBasic").addEventListener("click", () => setIntPreset(i => i.basic, "intPresetBasic"));
-      document.getElementById("intPresetDiatonic").addEventListener("click", () => setIntPreset(i => i.diatonic, "intPresetDiatonic"));
-      document.getElementById("intPresetAll").addEventListener("click", () => setIntPreset(() => true, "intPresetAll"));
-
-      renderIntervalUI();
+      });
+      document.getElementById("intPresetDiatonic").addEventListener("click", () => {
+        intCfg().enabledSts = INTERVALS.filter(i => i.diatonic).map(i => i.st);
+        saveDB();
+        renderIntervalUI();
+      });
+      document.getElementById("intPresetAll").addEventListener("click", () => {
+        intCfg().enabledSts = INTERVALS.map(i => i.st);
+        saveDB();
+        renderIntervalUI();
+      });
 
       // =====================================================
       // SECCIÓN 3: ACORDES E INVERSIONES
       // =====================================================
-      const chdState = {
-        task: "both",
-        playMode: "harm",
-        enabledQualities: new Set(["maj", "min", "dim"]),
-        enabledInvs: new Set([0, 1, 2]),
+      const chdRuntime = {
         started: false,
         answered: false,
         rootMidi: 60,
@@ -1768,7 +2542,9 @@
         targetInv: 0,
         voicingMidis: [],
         pickedQuality: null,
-        pickedInv: null
+        pickedInv: null,
+        targetStartMs: 0,
+        audioDurSec: 1.6
       };
 
       const chdBadge = document.getElementById("chdBadge");
@@ -1788,52 +2564,69 @@
       const chdConfirmRow = document.getElementById("chdConfirmRow");
       const chdConfirmBtn = document.getElementById("chdConfirmBtn");
 
-      function hasAnySeventhEnabled() {
-        return CHORDS.some(c => !c.triad && chdState.enabledQualities.has(c.id));
+      function chdCfg() { return db.settings.chords; }
+
+      function syncChdControlsFromDB() {
+        const c = chdCfg();
+        document.querySelectorAll("#chdTaskSeg button").forEach(b => b.classList.toggle("active", b.dataset.val === c.task));
+        document.getElementById("chdPlayMode").value = c.playMode;
+        renderChordUI();
       }
 
       function renderChordUI() {
+        const c = chdCfg();
+        const qSet = new Set(c.enabledQualities);
+        const iSet = new Set(c.enabledInvs);
+        const allow3rd = CHORDS.some(ch => !ch.triad && qSet.has(ch.id));
+
+        const isTriadsPreset = qSet.size === 3 && qSet.has("maj") && qSet.has("min") && qSet.has("dim");
+        document.getElementById("chdPresetTriads").classList.toggle("active", isTriadsPreset);
+        document.getElementById("chdPresetAll").classList.toggle("active", qSet.size === CHORDS.length);
+
         chdQualityChips.innerHTML = "";
         chdQualityGrid.innerHTML = "";
-        CHORDS.forEach(c => {
-          const active = chdState.enabledQualities.has(c.id);
+        CHORDS.forEach(ch => {
+          const active = qSet.has(ch.id);
           const chip = document.createElement("button");
           chip.className = "chip" + (active ? " active" : "");
-          chip.textContent = c.short;
+          chip.textContent = ch.short;
           chip.addEventListener("click", () => {
-            if (chdState.enabledQualities.has(c.id)) {
-              if (chdState.enabledQualities.size <= 1) return;
-              chdState.enabledQualities.delete(c.id);
+            if (qSet.has(ch.id)) {
+              if (qSet.size <= 1) return;
+              qSet.delete(ch.id);
             } else {
-              chdState.enabledQualities.add(c.id);
+              qSet.add(ch.id);
             }
+            c.enabledQualities = Array.from(qSet);
+            saveDB();
             renderChordUI();
           });
           chdQualityChips.appendChild(chip);
 
           const btn = document.createElement("button");
           btn.className = "ans-btn" + (active ? "" : " hidden");
-          btn.dataset.qid = c.id;
-          btn.innerHTML = `<span class="big">${c.short}</span><span class="small">${c.name}</span>`;
-          btn.addEventListener("click", () => onQualityTap(c.id, btn));
+          btn.dataset.qid = ch.id;
+          btn.innerHTML = `<span class="big">${ch.short}</span><span class="small">${ch.name}</span>`;
+          btn.addEventListener("click", () => onQualityTap(ch.id, btn));
           chdQualityGrid.appendChild(btn);
         });
 
         chdInvChips.innerHTML = "";
         chdInvGrid.innerHTML = "";
-        const allow3rd = hasAnySeventhEnabled();
         INVERSIONS.forEach(inv => {
-          const active = chdState.enabledInvs.has(inv.idx) && (inv.idx < 3 || allow3rd);
+          const active = iSet.has(inv.idx) && (inv.idx < 3 || allow3rd);
           const chip = document.createElement("button");
-          chip.className = "chip" + (chdState.enabledInvs.has(inv.idx) ? " active" : "");
+          chip.className = "chip" + (iSet.has(inv.idx) ? " active" : "");
           chip.textContent = inv.short;
           chip.addEventListener("click", () => {
-            if (chdState.enabledInvs.has(inv.idx)) {
-              if (chdState.enabledInvs.size <= 1) return;
-              chdState.enabledInvs.delete(inv.idx);
+            if (iSet.has(inv.idx)) {
+              if (iSet.size <= 1) return;
+              iSet.delete(inv.idx);
             } else {
-              chdState.enabledInvs.add(inv.idx);
+              iSet.add(inv.idx);
             }
+            c.enabledInvs = Array.from(iSet).sort((a, b) => a - b);
+            saveDB();
             renderChordUI();
           });
           chdInvChips.appendChild(chip);
@@ -1846,10 +2639,10 @@
           chdInvGrid.appendChild(btn);
         });
 
-        chdQualitySection.classList.toggle("hidden", chdState.task === "inversion");
-        chdInvSection.classList.toggle("hidden", chdState.task === "quality");
-        chdInvSubtitle.textContent = chdState.task === "inversion" ? "Selecciona la inversión" : "2. Inversión";
-        chdConfirmRow.classList.toggle("hidden", chdState.task !== "both");
+        chdQualitySection.classList.toggle("hidden", c.task === "inversion");
+        chdInvSection.classList.toggle("hidden", c.task === "quality");
+        chdInvSubtitle.textContent = c.task === "inversion" ? "Selecciona la inversión" : "2. Inversión";
+        chdConfirmRow.classList.toggle("hidden", c.task !== "both");
       }
 
       function buildVoicing(rootMidi, intervals, invIdx) {
@@ -1861,51 +2654,61 @@
 
       function playCurrentChord(overrideMode = null) {
         synth.stopAll();
-        const mode = overrideMode || chdState.playMode;
-        const notes = chdState.voicingMidis;
+        const mode = overrideMode || chdCfg().playMode;
+        const notes = chdRuntime.voicingMidis;
         const vel = notes.length >= 4 ? 0.21 : 0.25;
 
         if (mode === "harm") {
           synth.playChord(notes, 0, 1.55, vel, 0);
+          chdRuntime.targetStartMs = performance.now();
+          chdRuntime.audioDurSec = 1.5;
         } else if (mode === "arp_up") {
           synth.playChord(notes, 0, 1.15, vel + 0.06, 0.22);
+          chdRuntime.targetStartMs = performance.now() + notes.length * 160;
+          chdRuntime.audioDurSec = notes.length * 0.22 + 0.9;
         } else if (mode === "arp_down") {
           synth.playChord(notes.slice().reverse(), 0, 1.15, vel + 0.06, 0.22);
+          chdRuntime.targetStartMs = performance.now() + notes.length * 160;
+          chdRuntime.audioDurSec = notes.length * 0.22 + 0.9;
         } else if (mode === "both") {
           synth.playChord(notes, 0, 1.05, vel, 0);
           synth.playChord(notes, 1.15, 0.95, vel + 0.05, 0.20);
+          chdRuntime.targetStartMs = performance.now() + 1150;
+          chdRuntime.audioDurSec = 2.0;
         }
       }
 
       function generateChordQuestion() {
-        chdState.started = true;
-        chdState.answered = false;
-        chdState.pickedQuality = null;
-        chdState.pickedInv = null;
+        const c = chdCfg();
+        chdRuntime.started = true;
+        chdRuntime.answered = false;
+        chdRuntime.pickedQuality = null;
+        chdRuntime.pickedInv = null;
         chdConfirmBtn.disabled = true;
 
-        const needsInv = chdState.task !== "quality";
-        let qPool = CHORDS.filter(c => chdState.enabledQualities.has(c.id) && (!needsInv || !c.sym));
+        const qSet = new Set(c.enabledQualities);
+        const needsInv = c.task !== "quality";
+        let qPool = CHORDS.filter(ch => qSet.has(ch.id) && (!needsInv || !ch.sym));
         if (qPool.length === 0) qPool = [CHORDS[0], CHORDS[1]];
 
-        const chord = pickRandom(qPool);
-        chdState.targetChord = chord;
+        const chord = pickSmart(qPool, "chords_q", ch => ch.id);
+        chdRuntime.targetChord = chord;
 
-        let invPool = Array.from(chdState.enabledInvs).filter(i => i < chord.intervals.length);
+        let invPool = c.enabledInvs.filter(i => i < chord.intervals.length);
         if (invPool.length === 0) invPool = [0];
-        const inv = pickRandom(invPool);
-        chdState.targetInv = inv;
+        const inv = pickSmart(invPool, "chords_inv", x => x);
+        chdRuntime.targetInv = inv;
 
         const baseRoot = randInt(48, 60) - (inv >= 2 ? 5 : 0);
-        chdState.rootMidi = baseRoot;
-        chdState.voicingMidis = buildVoicing(baseRoot, chord.intervals, inv);
+        chdRuntime.rootMidi = baseRoot;
+        chdRuntime.voicingMidis = buildVoicing(baseRoot, chord.intervals, inv);
 
         const playLabels = { harm: "Armónico", arp_up: "Arpegio ↑", arp_down: "Arpegio ↓", both: "Bloque + Arpegio" };
-        chdBadge.textContent = `Acordes · ${playLabels[chdState.playMode]}`;
+        chdBadge.textContent = `Acordes · ${playLabels[c.playMode]}`;
         chdPromptMain.className = "prompt-main";
-        chdPromptMain.textContent = chdState.task === "both"
+        chdPromptMain.textContent = c.task === "both"
           ? "Elige calidad e inversión"
-          : (chdState.task === "quality" ? "¿Qué calidad de acorde es?" : "¿En qué inversión está?");
+          : (c.task === "quality" ? "¿Qué calidad de acorde es?" : "¿En qué inversión está?");
         chdPromptSub.textContent = "Presta atención al color del acorde y a la nota del bajo";
 
         chdQualityGrid.querySelectorAll(".ans-btn").forEach(b => b.classList.remove("selected", "correct", "wrong"));
@@ -1920,59 +2723,65 @@
       }
 
       function onQualityTap(qid, btnEl) {
-        if (!chdState.started || chdState.answered) return;
-        if (chdState.task === "quality") {
-          chdState.pickedQuality = qid;
+        if (!chdRuntime.started || chdRuntime.answered) return;
+        chdRuntime.pickedQuality = qid;
+        if (chdCfg().task === "quality") {
           evaluateChordAnswer();
         } else {
-          chdState.pickedQuality = qid;
           chdQualityGrid.querySelectorAll(".ans-btn").forEach(b => b.classList.toggle("selected", b === btnEl));
-          chdConfirmBtn.disabled = !(chdState.pickedQuality !== null && chdState.pickedInv !== null);
+          chdConfirmBtn.disabled = !(chdRuntime.pickedQuality !== null && chdRuntime.pickedInv !== null);
         }
       }
 
       function onInvTap(invIdx, btnEl) {
-        if (!chdState.started || chdState.answered) return;
-        if (chdState.task === "inversion") {
-          chdState.pickedInv = invIdx;
+        if (!chdRuntime.started || chdRuntime.answered) return;
+        chdRuntime.pickedInv = invIdx;
+        if (chdCfg().task === "inversion") {
           evaluateChordAnswer();
         } else {
-          chdState.pickedInv = invIdx;
           chdInvGrid.querySelectorAll(".ans-btn").forEach(b => b.classList.toggle("selected", b === btnEl));
-          chdConfirmBtn.disabled = !(chdState.pickedQuality !== null && chdState.pickedInv !== null);
+          chdConfirmBtn.disabled = !(chdRuntime.pickedQuality !== null && chdRuntime.pickedInv !== null);
         }
       }
 
       function evaluateChordAnswer() {
-        chdState.answered = true;
-        const qOk = chdState.pickedQuality === chdState.targetChord.id;
-        const iOk = chdState.pickedInv === chdState.targetInv;
-        const ok = chdState.task === "quality" ? qOk : (chdState.task === "inversion" ? iOk : (qOk && iOk));
+        const c = chdCfg();
+        chdRuntime.answered = true;
+        const rtMs = Math.max(200, performance.now() - chdRuntime.targetStartMs);
+        const qOk = chdRuntime.pickedQuality === chdRuntime.targetChord.id;
+        const iOk = chdRuntime.pickedInv === chdRuntime.targetInv;
+        const ok = c.task === "quality" ? qOk : (c.task === "inversion" ? iOk : (qOk && iOk));
 
-        recordResult("chords", ok);
+        if (c.task !== "inversion") {
+          recordItemAttempt("chords_q", chdRuntime.targetChord.id, qOk, chdRuntime.pickedQuality, rtMs);
+        }
+        if (c.task !== "quality") {
+          recordItemAttempt("chords_inv", chdRuntime.targetInv, iOk, chdRuntime.pickedInv, rtMs);
+        }
+        recordSectionResult("chords", ok, rtMs, chdRuntime.audioDurSec);
 
-        if (chdState.task !== "inversion") {
-          const pickedBtn = chdQualityGrid.querySelector(`[data-qid="${chdState.pickedQuality}"]`);
-          const rightBtn = chdQualityGrid.querySelector(`[data-qid="${chdState.targetChord.id}"]`);
+        if (c.task !== "inversion") {
+          const pickedBtn = chdQualityGrid.querySelector(`[data-qid="${chdRuntime.pickedQuality}"]`);
+          const rightBtn = chdQualityGrid.querySelector(`[data-qid="${chdRuntime.targetChord.id}"]`);
           if (pickedBtn) { pickedBtn.classList.remove("selected"); pickedBtn.classList.add(qOk ? "correct" : "wrong"); }
           if (!qOk && rightBtn) rightBtn.classList.add("correct");
         }
-        if (chdState.task !== "quality") {
-          const pickedBtn = chdInvGrid.querySelector(`[data-inv="${chdState.pickedInv}"]`);
-          const rightBtn = chdInvGrid.querySelector(`[data-inv="${chdState.targetInv}"]`);
+        if (c.task !== "quality") {
+          const pickedBtn = chdInvGrid.querySelector(`[data-inv="${chdRuntime.pickedInv}"]`);
+          const rightBtn = chdInvGrid.querySelector(`[data-inv="${chdRuntime.targetInv}"]`);
           if (pickedBtn) { pickedBtn.classList.remove("selected"); pickedBtn.classList.add(iOk ? "correct" : "wrong"); }
           if (!iOk && rightBtn) rightBtn.classList.add("correct");
         }
 
-        const rootName = SHARP_NAMES[chdState.rootMidi % 12];
-        const invName = INVERSIONS[chdState.targetInv].short;
-        const notesTxt = chdState.voicingMidis.map(m => midiToName(m)).join(" – ");
+        const rootName = SHARP_NAMES[chdRuntime.rootMidi % 12];
+        const invName = INVERSIONS[chdRuntime.targetInv].short;
+        const notesTxt = chdRuntime.voicingMidis.map(m => midiToName(m)).join(" – ");
 
         chdPromptMain.className = "prompt-main " + (ok ? "ok" : "bad");
         chdPromptMain.textContent = ok
-          ? `¡Correcto! ${rootName} ${chdState.targetChord.name}`
-          : `Era ${rootName} ${chdState.targetChord.name} (${invName})`;
-        chdPromptSub.textContent = `${invName} · Voces (grave→agudo): ${notesTxt}`;
+          ? `¡Correcto! ${rootName} ${chdRuntime.targetChord.name}`
+          : `Era ${rootName} ${chdRuntime.targetChord.name} (${invName})`;
+        chdPromptSub.textContent = `${invName} · ${notesTxt} · ${(rtMs / 1000).toFixed(1)}s`;
 
         chdConfirmBtn.disabled = true;
         chdNextBtn.classList.remove("hidden");
@@ -1986,33 +2795,29 @@
 
       document.querySelectorAll("#chdTaskSeg button").forEach(b => {
         b.addEventListener("click", () => {
-          document.querySelectorAll("#chdTaskSeg button").forEach(x => x.classList.remove("active"));
-          b.classList.add("active");
-          chdState.task = b.dataset.val;
-          renderChordUI();
-          if (chdState.started) generateChordQuestion();
+          chdCfg().task = b.dataset.val;
+          saveDB();
+          syncChdControlsFromDB();
+          if (chdRuntime.started) generateChordQuestion();
         });
       });
 
       document.getElementById("chdPlayMode").addEventListener("change", e => {
-        chdState.playMode = e.target.value;
+        chdCfg().playMode = e.target.value;
+        saveDB();
       });
       document.getElementById("chdPresetTriads").addEventListener("click", () => {
-        chdState.enabledQualities = new Set(["maj", "min", "dim"]);
-        chdState.enabledInvs = new Set([0, 1, 2]);
-        document.getElementById("chdPresetTriads").classList.add("active");
-        document.getElementById("chdPresetAll").classList.remove("active");
+        chdCfg().enabledQualities = ["maj", "min", "dim"];
+        chdCfg().enabledInvs = [0, 1, 2];
+        saveDB();
         renderChordUI();
       });
       document.getElementById("chdPresetAll").addEventListener("click", () => {
-        chdState.enabledQualities = new Set(CHORDS.map(c => c.id));
-        chdState.enabledInvs = new Set([0, 1, 2, 3]);
-        document.getElementById("chdPresetAll").classList.add("active");
-        document.getElementById("chdPresetTriads").classList.remove("active");
+        chdCfg().enabledQualities = CHORDS.map(c => c.id);
+        chdCfg().enabledInvs = [0, 1, 2, 3];
+        saveDB();
         renderChordUI();
       });
-
-      renderChordUI();
 
       // =====================================================
       // SECCIÓN 4: PROGRESIONES ARMÓNICAS DIATÓNICAS
@@ -2020,23 +2825,15 @@
       const progFixedKeySelect = document.getElementById("progFixedKey");
       populateKeySelect(progFixedKeySelect);
 
-      const progState = {
-        scaleMode: "major",
-        keyPolicy: "random",
-        fixedKeyIdx: 0,
-        length: 4,
-        speed: 0.88,
-        startOnTonic: true,
-        preCadence: false,
-        useSevenths: false,
-        enabledIdxs: new Set([0, 1, 2, 3, 4, 5, 6]),
-
+      const progRuntime = {
         started: false,
         answered: false,
         currentKey: KEYS[0],
         targetDegIdxs: [],
         voicedChords: [],
-        userSeq: []
+        userSeq: [],
+        targetStartMs: 0,
+        audioDurSec: 3.5
       };
 
       const progBadge = document.getElementById("progBadge");
@@ -2051,18 +2848,27 @@
       const progDegreeChips = document.getElementById("progDegreeChips");
       const progButtonsGrid = document.getElementById("progButtonsGrid");
 
-      function getProgTable() {
-        return PROG_DEGREES[progState.scaleMode];
-      }
-
-      function degRoman(deg) {
-        return progState.useSevenths ? deg.rom7 : deg.rom3;
-      }
-
+      function progCfg() { return db.settings.progressions; }
+      function progCat() { return progCfg().scaleMode === "minor" ? "prog_minor" : "prog_major"; }
+      function getProgTable() { return PROG_DEGREES[progCfg().scaleMode]; }
+      function degRoman(deg) { return progCfg().useSevenths ? deg.rom7 : deg.rom3; }
       function degChordSymbol(deg, keyObj) {
         const pc = (keyObj.pc + deg.st) % 12;
-        const suf = progState.useSevenths ? deg.suf7 : deg.suf3;
-        return pcToName(pc, keyObj.flat) + suf;
+        return pcToName(pc, keyObj.flat) + (progCfg().useSevenths ? deg.suf7 : deg.suf3);
+      }
+
+      function syncProgControlsFromDB() {
+        const c = progCfg();
+        document.querySelectorAll("#progScaleSeg button").forEach(b => b.classList.toggle("active", b.dataset.val === c.scaleMode));
+        document.getElementById("progKeyPolicy").value = c.keyPolicy;
+        document.getElementById("progFixedKeyRow").classList.toggle("hidden", c.keyPolicy === "random");
+        progFixedKeySelect.value = String(c.fixedKeyIdx);
+        document.getElementById("progLen").value = String(c.length);
+        document.getElementById("progSpeed").value = String(c.speed);
+        document.getElementById("progStartTonic").checked = c.startOnTonic;
+        document.getElementById("progPreCadence").checked = c.preCadence;
+        document.getElementById("progSevenths").checked = c.useSevenths;
+        renderProgUI();
       }
 
       function buildVoicedProgression(keyPc, degObjects, useSevenths) {
@@ -2070,7 +2876,7 @@
         return degObjects.map(deg => {
           const rootPc = (keyPc + deg.st) % 12;
           let bass = 48 + rootPc;
-          if (bass > 54) bass -= 12; // F#2..F#3: audible con claridad en bocinas de iPhone
+          if (bass > 54) bass -= 12;
 
           const ivs = useSevenths ? deg.sev : deg.triad;
           let bestUpper = null;
@@ -2108,24 +2914,33 @@
       }
 
       function renderProgUI() {
+        const c = progCfg();
         const tbl = getProgTable();
+        const enabledSet = new Set(c.enabledIdxs);
+
+        const isBasic = enabledSet.size === 4 && [0, 3, 4, 5].every(x => enabledSet.has(x));
+        document.getElementById("progPresetBasic").classList.toggle("active", isBasic);
+        document.getElementById("progPresetAll").classList.toggle("active", enabledSet.size === 7);
+
         progDegreeChips.innerHTML = "";
         progButtonsGrid.innerHTML = "";
 
         tbl.forEach(d => {
-          const active = progState.enabledIdxs.has(d.idx);
+          const active = enabledSet.has(d.idx);
           const rom = degRoman(d);
 
           const chip = document.createElement("button");
           chip.className = "chip" + (active ? " active" : "");
           chip.textContent = rom;
           chip.addEventListener("click", () => {
-            if (progState.enabledIdxs.has(d.idx)) {
-              if (progState.enabledIdxs.size <= 2) return;
-              progState.enabledIdxs.delete(d.idx);
+            if (enabledSet.has(d.idx)) {
+              if (enabledSet.size <= 2) return;
+              enabledSet.delete(d.idx);
             } else {
-              progState.enabledIdxs.add(d.idx);
+              enabledSet.add(d.idx);
             }
+            c.enabledIdxs = Array.from(enabledSet).sort((a, b) => a - b);
+            saveDB();
             renderProgUI();
           });
           progDegreeChips.appendChild(chip);
@@ -2141,20 +2956,21 @@
 
       function renderProgSlots(validated = false) {
         const tbl = getProgTable();
+        const len = progCfg().length;
         progSeqSlots.innerHTML = "";
-        for (let i = 0; i < progState.length; i++) {
+        for (let i = 0; i < len; i++) {
           const slot = document.createElement("div");
           slot.className = "seq-slot";
           if (!validated) {
-            if (i < progState.userSeq.length) {
-              slot.textContent = degRoman(tbl[progState.userSeq[i]]);
+            if (i < progRuntime.userSeq.length) {
+              slot.textContent = degRoman(tbl[progRuntime.userSeq[i]]);
             } else {
               slot.textContent = String(i + 1);
-              if (i === progState.userSeq.length) slot.classList.add("current");
+              if (i === progRuntime.userSeq.length) slot.classList.add("current");
             }
           } else {
-            const u = progState.userSeq[i];
-            const t = progState.targetDegIdxs[i];
+            const u = progRuntime.userSeq[i];
+            const t = progRuntime.targetDegIdxs[i];
             const uRom = u !== undefined ? degRoman(tbl[u]) : "?";
             const tRom = degRoman(tbl[t]);
             if (u === t) {
@@ -2170,69 +2986,72 @@
       }
 
       function playCurrentProgression(includeCadence = false, bassOnly = false) {
-        const isMinor = progState.scaleMode === "minor";
+        const c = progCfg();
+        const isMinor = c.scaleMode === "minor";
         let offset = 0;
         if (includeCadence) {
-          const res = synth.playCadence(progState.currentKey.pc, isMinor);
+          const res = synth.playCadence(progRuntime.currentKey.pc, isMinor);
           offset = res.totalSec + 0.35;
         } else {
           synth.stopAll();
         }
 
-        const step = progState.speed;
-        progState.voicedChords.forEach((item, i) => {
-          const dur = i === progState.voicedChords.length - 1 ? step * 1.35 : step * 0.96;
+        const step = c.speed;
+        progRuntime.voicedChords.forEach((item, i) => {
+          const dur = i === progRuntime.voicedChords.length - 1 ? step * 1.35 : step * 0.96;
           if (bassOnly) {
             synth.playNote(item.bass, offset + i * step, dur, 0.38);
           } else {
-            // Bajo ligeramente más presente para facilitar la transcripción armónica
             synth.playNote(item.bass, offset + i * step, dur, 0.25);
             synth.playChord(item.upper, offset + i * step + 0.012, dur, 0.17, 0.010);
           }
         });
+
+        const totalPlay = offset + progRuntime.voicedChords.length * step;
+        progRuntime.targetStartMs = performance.now() + (totalPlay * 0.75) * 1000;
+        progRuntime.audioDurSec = totalPlay;
       }
 
       function generateProgQuestion() {
-        progState.started = true;
-        progState.answered = false;
-        progState.userSeq = [];
+        const c = progCfg();
+        progRuntime.started = true;
+        progRuntime.answered = false;
+        progRuntime.userSeq = [];
 
-        const prevPc = progState.currentKey.pc;
-        if (progState.keyPolicy === "random") {
-          progState.currentKey = pickRandom(KEYS.filter(k => k.pc !== prevPc));
+        const prevPc = progRuntime.currentKey.pc;
+        if (c.keyPolicy === "random") {
+          progRuntime.currentKey = pickRandom(KEYS.filter(k => k.pc !== prevPc));
         } else {
-          progState.currentKey = KEYS[progState.fixedKeyIdx];
+          progRuntime.currentKey = KEYS[c.fixedKeyIdx];
         }
 
         const tbl = getProgTable();
-        const pool = Array.from(progState.enabledIdxs);
+        const pool = c.enabledIdxs;
         const chosenIdxs = [];
 
-        for (let i = 0; i < progState.length; i++) {
-          if (i === 0 && progState.startOnTonic && progState.enabledIdxs.has(0)) {
+        for (let i = 0; i < c.length; i++) {
+          if (i === 0 && c.startOnTonic && pool.includes(0)) {
             chosenIdxs.push(0);
             continue;
           }
-          const prev = i > 0 ? chosenIdxs[i - 1] : -1;
-          const candidates = pool.filter(idx => idx !== prev);
-          chosenIdxs.push(pickRandom(candidates.length ? candidates : pool));
+          const prev = i > 0 ? chosenIdxs[i - 1] : null;
+          const nextIdx = pickSmart(pool, progCat(), x => x, prev);
+          chosenIdxs.push(nextIdx);
         }
 
-        progState.targetDegIdxs = chosenIdxs;
-        progState.voicedChords = buildVoicedProgression(
-          progState.currentKey.pc,
+        progRuntime.targetDegIdxs = chosenIdxs;
+        progRuntime.voicedChords = buildVoicedProgression(
+          progRuntime.currentKey.pc,
           chosenIdxs.map(i => tbl[i]),
-          progState.useSevenths
+          c.useSevenths
         );
 
-        const modeTxt = progState.scaleMode === "minor" ? "Menor" : "Mayor";
-        const tonicHint = (progState.startOnTonic && progState.enabledIdxs.has(0))
-          ? ` · Empieza en ${degRoman(tbl[0])}`
-          : "";
-        progBadge.textContent = `Tonalidad: ${progState.currentKey.label} ${modeTxt}${tonicHint}`;
+        const modeTxt = c.scaleMode === "minor" ? "Menor" : "Mayor";
+        const tonicHint = (c.startOnTonic && pool.includes(0)) ? ` · Empieza en ${degRoman(tbl[0])}` : "";
+        progBadge.textContent = `Tonalidad: ${progRuntime.currentKey.label} ${modeTxt}${tonicHint}`;
         progPromptMain.className = "prompt-main";
-        progPromptMain.textContent = `Escucha la progresión (${progState.length} acordes)`;
-        progPromptSub.textContent = progState.preCadence
+        progPromptMain.textContent = `Escucha la progresión (${c.length} acordes)`;
+        progPromptSub.textContent = c.preCadence
           ? "Suena I–IV–V–I y después la progresión"
           : "Ingresa los grados en orden y pulsa Comprobar";
 
@@ -2245,54 +3064,56 @@
         progCadenceBtn.classList.remove("hidden");
         progNextBtn.classList.add("hidden");
 
-        playCurrentProgression(progState.preCadence, false);
+        playCurrentProgression(c.preCadence, false);
       }
 
       function onProgButtonTap(degIdx) {
-        if (!progState.started || progState.answered) return;
-        if (progState.userSeq.length < progState.length) {
-          progState.userSeq.push(degIdx);
+        if (!progRuntime.started || progRuntime.answered) return;
+        if (progRuntime.userSeq.length < progCfg().length) {
+          progRuntime.userSeq.push(degIdx);
           renderProgSlots(false);
         }
       }
 
       document.getElementById("progBackBtn").addEventListener("click", () => {
-        if (progState.answered || progState.userSeq.length === 0) return;
-        progState.userSeq.pop();
+        if (progRuntime.answered || progRuntime.userSeq.length === 0) return;
+        progRuntime.userSeq.pop();
         renderProgSlots(false);
       });
-
       document.getElementById("progClearBtn").addEventListener("click", () => {
-        if (progState.answered) return;
-        progState.userSeq = [];
+        if (progRuntime.answered) return;
+        progRuntime.userSeq = [];
         renderProgSlots(false);
       });
-
       document.getElementById("progCheckBtn").addEventListener("click", () => {
-        if (!progState.started || progState.answered) return;
-        if (progState.userSeq.length < progState.length) {
-          progPromptSub.textContent = `Te faltan ${progState.length - progState.userSeq.length} acordes por ingresar.`;
+        const c = progCfg();
+        if (!progRuntime.started || progRuntime.answered) return;
+        if (progRuntime.userSeq.length < c.length) {
+          progPromptSub.textContent = `Te faltan ${c.length - progRuntime.userSeq.length} acordes por ingresar.`;
           return;
         }
-        progState.answered = true;
+        progRuntime.answered = true;
+        const rtMs = Math.max(300, performance.now() - progRuntime.targetStartMs);
         let matches = 0;
-        for (let i = 0; i < progState.length; i++) {
-          if (progState.userSeq[i] === progState.targetDegIdxs[i]) matches++;
+        for (let i = 0; i < c.length; i++) {
+          const okStep = progRuntime.userSeq[i] === progRuntime.targetDegIdxs[i];
+          if (okStep) matches++;
+          recordItemAttempt(progCat(), progRuntime.targetDegIdxs[i], okStep, progRuntime.userSeq[i], null);
         }
-        const perfect = matches === progState.length;
-        recordResult("progressions", perfect);
+        const perfect = matches === c.length;
+        recordSectionResult("progressions", perfect, rtMs, progRuntime.audioDurSec);
         renderProgSlots(true);
 
         const tbl = getProgTable();
-        const symbols = progState.targetDegIdxs
-          .map(i => degChordSymbol(tbl[i], progState.currentKey))
+        const symbols = progRuntime.targetDegIdxs
+          .map(i => degChordSymbol(tbl[i], progRuntime.currentKey))
           .join(" – ");
 
         progPromptMain.className = "prompt-main " + (perfect ? "ok" : "bad");
         progPromptMain.textContent = perfect
-          ? `¡Perfecto! ${matches}/${progState.length}`
-          : `Acertaste ${matches} de ${progState.length}`;
-        progPromptSub.textContent = `Cifrado en ${progState.currentKey.label}: ${symbols}`;
+          ? `¡Perfecto! ${matches}/${c.length}`
+          : `Acertaste ${matches} de ${c.length}`;
+        progPromptSub.textContent = `Cifrado en ${progRuntime.currentKey.label}: ${symbols}`;
         progNextBtn.classList.remove("hidden");
       });
 
@@ -2301,59 +3122,433 @@
       progReplayBtn.addEventListener("click", () => playCurrentProgression(false, false));
       progReplayBassBtn.addEventListener("click", () => playCurrentProgression(false, true));
       progCadenceBtn.addEventListener("click", () => {
-        if (!progState.started) return;
-        synth.playCadence(progState.currentKey.pc, progState.scaleMode === "minor");
+        if (progRuntime.started) synth.playCadence(progRuntime.currentKey.pc, progCfg().scaleMode === "minor");
       });
 
       document.querySelectorAll("#progScaleSeg button").forEach(b => {
         b.addEventListener("click", () => {
-          document.querySelectorAll("#progScaleSeg button").forEach(x => x.classList.remove("active"));
-          b.classList.add("active");
-          progState.scaleMode = b.dataset.val;
-          renderProgUI();
-          if (progState.started) generateProgQuestion();
+          progCfg().scaleMode = b.dataset.val;
+          saveDB();
+          syncProgControlsFromDB();
+          if (progRuntime.started) generateProgQuestion();
         });
       });
 
       document.getElementById("progKeyPolicy").addEventListener("change", e => {
-        progState.keyPolicy = e.target.value;
-        document.getElementById("progFixedKeyRow").classList.toggle("hidden", progState.keyPolicy === "random");
+        progCfg().keyPolicy = e.target.value;
+        saveDB();
+        document.getElementById("progFixedKeyRow").classList.toggle("hidden", progCfg().keyPolicy === "random");
       });
-      progFixedKeySelect.addEventListener("change", e => {
-        progState.fixedKeyIdx = Number(e.target.value);
-      });
-      document.getElementById("progLen").addEventListener("change", e => {
-        progState.length = Number(e.target.value);
-      });
-      document.getElementById("progSpeed").addEventListener("change", e => {
-        progState.speed = Number(e.target.value);
-      });
-      document.getElementById("progStartTonic").addEventListener("change", e => {
-        progState.startOnTonic = e.target.checked;
-      });
-      document.getElementById("progPreCadence").addEventListener("change", e => {
-        progState.preCadence = e.target.checked;
-      });
-      document.getElementById("progSevenths").addEventListener("change", e => {
-        progState.useSevenths = e.target.checked;
-        renderProgUI();
-      });
+      progFixedKeySelect.addEventListener("change", e => { progCfg().fixedKeyIdx = Number(e.target.value); saveDB(); });
+      document.getElementById("progLen").addEventListener("change", e => { progCfg().length = Number(e.target.value); saveDB(); });
+      document.getElementById("progSpeed").addEventListener("change", e => { progCfg().speed = Number(e.target.value); saveDB(); });
+      document.getElementById("progStartTonic").addEventListener("change", e => { progCfg().startOnTonic = e.target.checked; saveDB(); });
+      document.getElementById("progPreCadence").addEventListener("change", e => { progCfg().preCadence = e.target.checked; saveDB(); });
+      document.getElementById("progSevenths").addEventListener("change", e => { progCfg().useSevenths = e.target.checked; saveDB(); renderProgUI(); });
 
       document.getElementById("progPresetBasic").addEventListener("click", () => {
-        progState.enabledIdxs = new Set([0, 3, 4, 5]);
-        document.getElementById("progPresetBasic").classList.add("active");
-        document.getElementById("progPresetAll").classList.remove("active");
+        progCfg().enabledIdxs = [0, 3, 4, 5];
+        saveDB();
         renderProgUI();
       });
       document.getElementById("progPresetAll").addEventListener("click", () => {
-        progState.enabledIdxs = new Set([0, 1, 2, 3, 4, 5, 6]);
-        document.getElementById("progPresetAll").classList.add("active");
-        document.getElementById("progPresetBasic").classList.remove("active");
+        progCfg().enabledIdxs = [0, 1, 2, 3, 4, 5, 6];
+        saveDB();
         renderProgUI();
       });
 
-      renderProgUI();
-      renderHeaderStats();
+      // =====================================================
+      // SECCIÓN 5: PANEL DE PROGRESO, MÉTRICAS Y RESPALDO
+      // =====================================================
+      const dailyGoalSelect = document.getElementById("dailyGoalSelect");
+      const masteryCatSelect = document.getElementById("masteryCatSelect");
+
+      dailyGoalSelect.addEventListener("change", e => {
+        db.settings.dailyGoal = Number(e.target.value);
+        saveDB();
+        renderProgressDashboard();
+      });
+
+      masteryCatSelect.addEventListener("change", renderMasteryDetail);
+
+      function renderProgressDashboard() {
+        dailyGoalSelect.value = String(db.settings.dailyGoal || 40);
+
+        // 1. KPIs globales + anillo diario
+        const secs = ["degrees", "intervals", "chords", "progressions"];
+        let gRight = 0, gTotal = 0, gRtSum = 0, gRtCount = 0;
+        secs.forEach(s => {
+          const st = db.stats[s];
+          gRight += st.right;
+          gTotal += st.total;
+          gRtSum += st.totalRtMs || 0;
+          gRtCount += st.rtCount || 0;
+        });
+
+        const todayKey = localDateKey();
+        const todayCount = (db.daily[todayKey] && db.daily[todayKey].total) || 0;
+        const goal = db.settings.dailyGoal || 40;
+        const pctGoal = Math.min(1, todayCount / goal);
+        const circ = 263.9;
+        const ring = document.getElementById("goalRingCircle");
+        ring.style.strokeDashoffset = String(circ * (1 - pctGoal));
+        ring.style.stroke = pctGoal >= 1 ? "var(--ok)" : "var(--accent)";
+        document.getElementById("kpiTodayCount").textContent = `${todayCount}/${goal}`;
+
+        const gAcc = gTotal > 0 ? Math.round((gRight / gTotal) * 100) : 0;
+        document.getElementById("kpiGlobalAcc").textContent = `${gAcc}%`;
+        document.getElementById("kpiGlobalTotal").textContent = `${gTotal} ejercicios`;
+
+        const curDayStreak = getEffectiveDayStreak();
+        document.getElementById("kpiDayStreak").textContent = `${curDayStreak} ${curDayStreak === 1 ? "día" : "días"}`;
+        document.getElementById("kpiBestDayStreak").textContent = `Récord: ${db.meta.bestDayStreak || 0}`;
+
+        const totalActiveSec = Object.values(db.daily).reduce((acc, d) => acc + (d.activeSec || 0), 0);
+        document.getElementById("kpiTotalTime").textContent = formatDuration(totalActiveSec);
+        document.getElementById("kpiAvgRt").textContent = gRtCount > 0 ? `${(gRtSum / gRtCount / 1000).toFixed(1)}s` : "—";
+
+        // 2. Gráfica 14 días (SVG)
+        renderTrendChart();
+
+        // 3. Resumen por sección
+        const secMeta = [
+          { id: "degrees",      name: "🎼 Grados" },
+          { id: "intervals",    name: "↕️ Intervalos" },
+          { id: "chords",       name: "🎹 Acordes" },
+          { id: "progressions", name: "🔁 Progresiones" }
+        ];
+        const secGrid = document.getElementById("secSummaryGrid");
+        secGrid.innerHTML = "";
+        secMeta.forEach(m => {
+          const st = db.stats[m.id];
+          const acc = st.total > 0 ? Math.round((st.right / st.total) * 100) : 0;
+          const rt = st.rtCount > 0 ? `${(st.totalRtMs / st.rtCount / 1000).toFixed(1)}s` : "—";
+          const color = st.total === 0 ? "var(--muted)" : (acc >= 85 ? "var(--ok)" : (acc >= 65 ? "var(--gold)" : "var(--bad)"));
+          const card = document.createElement("div");
+          card.className = "sec-card";
+          card.innerHTML = `
+            <div class="sec-card-head">
+              <span>${m.name}</span>
+              <span style="color:${color}">${st.total > 0 ? acc + "%" : "—"}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${st.total > 0 ? acc : 0}%; background:${color};"></div></div>
+            <div class="sec-card-meta">
+              <span>${st.total} int. · 🔥${st.bestStreak || 0}</span>
+              <span>⏱ ${rt}</span>
+            </div>
+          `;
+          secGrid.appendChild(card);
+        });
+
+        // 4. Top puntos débiles
+        renderWeakItems();
+
+        // 5. Confusiones frecuentes
+        renderConfusions();
+
+        // 6. Mapa de dominio detallado
+        renderMasteryDetail();
+      }
+
+      function renderTrendChart() {
+        const container = document.getElementById("trendChartContainer");
+        const days = [];
+        for (let i = 13; i >= 0; i--) {
+          const dk = offsetDateKey(i);
+          const rec = db.daily[dk] || { right: 0, total: 0 };
+          days.push({
+            key: dk,
+            label: dk.slice(8), // DD
+            total: rec.total || 0,
+            acc: rec.total > 0 ? (rec.right / rec.total) * 100 : null
+          });
+        }
+
+        const maxVol = Math.max(10, ...days.map(d => d.total));
+        const W = 340, H = 128, padL = 24, padR = 8, padT = 12, padB = 22;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const stepX = plotW / days.length;
+        const barW = stepX * 0.56;
+
+        let barsSvg = "";
+        let points = [];
+        let dotsSvg = "";
+        let labelsSvg = "";
+
+        days.forEach((d, i) => {
+          const cx = padL + i * stepX + stepX / 2;
+          const bh = (d.total / maxVol) * plotH;
+          const by = padT + plotH - bh;
+          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="rgba(56,189,248,0.42)" />`;
+
+          if (d.acc !== null) {
+            const py = padT + plotH - (d.acc / 100) * plotH;
+            points.push(`${cx.toFixed(1)},${py.toFixed(1)}`);
+            dotsSvg += `<circle cx="${cx.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="#22c55e" stroke="#0b0d14" stroke-width="1" />`;
+          }
+
+          if (i % 2 === 1 || i === 13) {
+            labelsSvg += `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#94a3b8">${d.label}</text>`;
+          }
+        });
+
+        const lineSvg = points.length >= 2
+          ? `<polyline fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${points.join(" ")}" />`
+          : "";
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="128" style="display:block;">
+            <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3"/>
+            <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3"/>
+            <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.12)"/>
+            <text x="${padL - 4}" y="${padT + 3}" text-anchor="end" font-size="8.5" fill="#64748b">100%</text>
+            <text x="${padL - 4}" y="${padT + plotH / 2 + 3}" text-anchor="end" font-size="8.5" fill="#64748b">50%</text>
+            <text x="${padL - 4}" y="${padT + plotH + 3}" text-anchor="end" font-size="8.5" fill="#64748b">0%</text>
+            ${barsSvg}
+            ${lineSvg}
+            ${dotsSvg}
+            ${labelsSvg}
+          </svg>
+        `;
+      }
+
+      function renderWeakItems() {
+        const list = document.getElementById("weakItemsList");
+        const all = [];
+
+        for (const [cat, map] of Object.entries(db.items)) {
+          if (!CAT_META[cat]) continue;
+          for (const [key, rec] of Object.entries(map)) {
+            if (rec.total < 2) continue;
+            const acc = (rec.right / rec.total) * 100;
+            if (acc >= 90) continue;
+            all.push({
+              cat,
+              key,
+              acc,
+              right: rec.right,
+              total: rec.total,
+              weight: computeItemWeight(cat, key)
+            });
+          }
+        }
+
+        all.sort((a, b) => a.acc - b.acc || b.weight - a.weight);
+        const top = all.slice(0, 5);
+
+        if (!top.length) {
+          list.innerHTML = `<div class="empty-msg">Sin puntos débiles detectados aún. Completa algunos ejercicios para activar el análisis.</div>`;
+          return;
+        }
+
+        list.innerHTML = "";
+        top.forEach(item => {
+          const pct = Math.round(item.acc);
+          const color = pct < 60 ? "var(--bad)" : "var(--gold)";
+          const row = document.createElement("div");
+          row.className = "mastery-row";
+          row.style.cursor = "pointer";
+          row.innerHTML = `
+            <div class="mastery-top">
+              <span>${getItemLabel(item.cat, item.key)} <span class="mastery-meta">(${CAT_META[item.cat].label})</span></span>
+              <span style="color:${color}">${pct}% · ${item.right}/${item.total}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${color};"></div></div>
+          `;
+          row.addEventListener("click", () => {
+            db.settings.smartReview = true;
+            saveDB();
+            applyGlobalPreferences();
+            switchTab(CAT_META[item.cat].tab);
+            showToast(`🧠 SRS enfocado en ${CAT_META[item.cat].label}`);
+          });
+          list.appendChild(row);
+        });
+      }
+
+      function renderConfusions() {
+        const list = document.getElementById("confusionsList");
+        const pairs = [];
+        for (const [cat, map] of Object.entries(db.confusions)) {
+          if (!CAT_META[cat]) continue;
+          for (const [pairKey, count] of Object.entries(map)) {
+            const [target, picked] = pairKey.split("|");
+            pairs.push({ cat, target, picked, count });
+          }
+        }
+        pairs.sort((a, b) => b.count - a.count);
+        const top = pairs.slice(0, 6);
+
+        if (!top.length) {
+          list.innerHTML = `<div class="empty-msg">Aquí aparecerán los pares que más confundas (ej. 4J con 5J o 1ª con 2ª inversión).</div>`;
+          return;
+        }
+
+        list.innerHTML = "";
+        top.forEach(p => {
+          const row = document.createElement("div");
+          row.className = "confusion-row";
+          row.innerHTML = `
+            <span>${getItemLabel(p.cat, p.target)} <span style="color:var(--muted)">→ elegiste</span> ${getItemLabel(p.cat, p.picked)}</span>
+            <span class="confusion-count">${p.count}×</span>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      function renderMasteryDetail() {
+        const cat = masteryCatSelect.value;
+        const list = document.getElementById("masteryDetailList");
+        const keys = getAllCategoryKeys(cat);
+        const catMap = db.items[cat] || {};
+
+        list.innerHTML = "";
+        keys.forEach(k => {
+          const rec = catMap[k] || { right: 0, total: 0, rtSumMs: 0, rtCount: 0 };
+          const pct = rec.total > 0 ? Math.round((rec.right / rec.total) * 100) : 0;
+          const rtTxt = rec.rtCount > 0 ? ` · ${(rec.rtSumMs / rec.rtCount / 1000).toFixed(1)}s` : "";
+
+          let tagClass = "tag-new", tagTxt = "Nuevo", barColor = "var(--muted)";
+          if (rec.total >= 3 && pct >= 85) { tagClass = "tag-ok"; tagTxt = "Dominado"; barColor = "var(--ok)"; }
+          else if (rec.total > 0 && pct >= 60) { tagClass = "tag-mid"; tagTxt = "En progreso"; barColor = "var(--gold)"; }
+          else if (rec.total > 0) { tagClass = "tag-bad"; tagTxt = "Reforzar"; barColor = "var(--bad)"; }
+
+          const row = document.createElement("div");
+          row.className = "mastery-row";
+          row.innerHTML = `
+            <div class="mastery-top">
+              <span>${getItemLabel(cat, k)}</span>
+              <span style="display:flex; align-items:center; gap:6px;">
+                <span class="mastery-meta">${rec.total > 0 ? `${pct}% (${rec.right}/${rec.total})${rtTxt}` : "0 int."}</span>
+                <span class="tag-pill ${tagClass}">${tagTxt}</span>
+              </span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${rec.total > 0 ? pct : 0}%; background:${barColor};"></div></div>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      // =====================================================
+      // RESPALDO JSON (EXPORTAR / IMPORTAR) Y REINICIOS
+      // =====================================================
+      function applyImportedBackup(text) {
+        try {
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== "object" || !parsed.stats || !parsed.settings) {
+            throw new Error("Formato no válido");
+          }
+          const fresh = createFreshDB();
+          fresh.settings = deepMergeSettings(defaultSettings(), parsed.settings);
+          for (const sec of Object.keys(fresh.stats)) {
+            if (parsed.stats[sec]) fresh.stats[sec] = { ...fresh.stats[sec], ...parsed.stats[sec] };
+          }
+          if (parsed.items) fresh.items = parsed.items;
+          if (parsed.confusions) fresh.confusions = parsed.confusions;
+          if (parsed.daily) fresh.daily = parsed.daily;
+          if (parsed.meta) fresh.meta = { ...fresh.meta, ...parsed.meta };
+
+          db = fresh;
+          saveDB();
+          applyAllFromDB();
+          renderProgressDashboard();
+          showToast("✔ Respaldo restaurado correctamente");
+        } catch (err) {
+          alert("El archivo o texto JSON no es un respaldo válido de Audiación.");
+        }
+      }
+
+      document.getElementById("exportFileBtn").addEventListener("click", () => {
+        const json = JSON.stringify(db, null, 2);
+        const blob = new Blob([json], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `audiacion-respaldo-${localDateKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("⬇ Respaldo JSON generado");
+      });
+
+      document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+        const json = JSON.stringify(db);
+        try {
+          await navigator.clipboard.writeText(json);
+          showToast("📋 Respaldo copiado al portapapeles");
+        } catch (_) {
+          const wrap = document.getElementById("pasteBoxWrap");
+          const area = document.getElementById("pasteJsonArea");
+          wrap.classList.remove("hidden");
+          area.value = json;
+          area.select();
+          document.execCommand("copy");
+          showToast("📋 Respaldo listo para copiar");
+        }
+      });
+
+      const importFileInput = document.getElementById("importFileInput");
+      document.getElementById("importFileBtn").addEventListener("click", () => importFileInput.click());
+      importFileInput.addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => applyImportedBackup(ev.target.result);
+        reader.readAsText(file);
+        importFileInput.value = "";
+      });
+
+      document.getElementById("togglePasteBtn").addEventListener("click", () => {
+        document.getElementById("pasteBoxWrap").classList.toggle("hidden");
+      });
+
+      document.getElementById("applyPasteBtn").addEventListener("click", () => {
+        const text = document.getElementById("pasteJsonArea").value.trim();
+        if (!text) return;
+        applyImportedBackup(text);
+        document.getElementById("pasteJsonArea").value = "";
+        document.getElementById("pasteBoxWrap").classList.add("hidden");
+      });
+
+      document.getElementById("resetStatsBtn").addEventListener("click", () => {
+        if (!confirm("¿Seguro que quieres borrar todo tu progreso, historial diario y mapa de dominio? Tu configuración se mantendrá.")) return;
+        db.stats = defaultStats();
+        db.items = {};
+        db.confusions = {};
+        db.daily = {};
+        db.meta.lastPracticeDate = null;
+        db.meta.dayStreak = 0;
+        db.meta.bestDayStreak = 0;
+        saveDB();
+        renderHeaderStats();
+        renderProgressDashboard();
+        showToast("🗑 Progreso reiniciado");
+      });
+
+      document.getElementById("resetSettingsBtn").addEventListener("click", () => {
+        if (!confirm("¿Restaurar toda la configuración de las 4 pestañas a los valores iniciales? Tu progreso se conservará.")) return;
+        db.settings = defaultSettings();
+        saveDB();
+        applyAllFromDB();
+        renderProgressDashboard();
+        showToast("↺ Ajustes restaurados");
+      });
+
+      // =====================================================
+      // INICIALIZACIÓN COMPLETA DESDE LOCALSTORAGE
+      // =====================================================
+      function applyAllFromDB() {
+        applyGlobalPreferences();
+        syncDegControlsFromDB();
+        syncIntControlsFromDB();
+        syncChdControlsFromDB();
+        syncProgControlsFromDB();
+        renderHeaderStats();
+      }
+
+      applyAllFromDB();
     })();
   </script>
 </body>
